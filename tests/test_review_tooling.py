@@ -1,7 +1,7 @@
 import unittest
 
 from bench.reviews import review_summary
-from bench.variants import generate_multi_variants, generate_variants
+from bench.variants import generate_multi_variants, generate_variants, generate_word_candidates
 from fidel_search.normalization import normalize
 
 
@@ -38,6 +38,13 @@ class VariantTests(unittest.TestCase):
         self.assertEqual(len(variants[0].positions), 3)
         self.assertEqual(generate_multi_variants("doc", "ሀሰጸ", "ti"), [])
         self.assertEqual(generate_multi_variants("doc", "ሀ", limit=2), [])
+
+    def test_word_candidates_deduplicate_and_share_article_source(self):
+        variants = generate_word_candidates("article", "ጸሐፊ፡ጸሐፊ። ሀሰጸ", limit=3)
+        self.assertEqual(len(variants), 3)
+        self.assertEqual([item.original for item in variants], ["ጸሐፊ", "ጸሐፊ", "ሀሰጸ"])
+        self.assertTrue(all(item.source_id == "article" for item in variants))
+        self.assertEqual(len({item.candidate_id for item in variants}), 3)
 
 
 class ReviewTests(unittest.TestCase):

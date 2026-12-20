@@ -17,3 +17,5 @@ This inventory records declared terms of upstream artifacts. A model-card licens
 ## Corpus strategy
 
 Use documents written for this project or from a demonstrably compatible source, such as Wikimedia text with article-level attribution and applicable share-alike terms. Keep the corpus and its license notice separate from the software license. A human-judged held-out set must be authored independently from AI-generated draft queries. The original source for every corpus record should be recorded with its URL, revision, license identifier and attribution.
+
+Wikimedia's [developer app guidelines](https://foundation.wikimedia.org/wiki/Legal:Wikimedia_Developer_App_Guidelines/en) describe Wikipedia text reuse under CC BY-SA 4.0, with attribution and disclosure of modifications. The research importer records these fields for each article revision. Imported text remains in the ignored local results directory. Before redistributing a corpus, inspect the selected article content for third-party material and preserve its applicable license.

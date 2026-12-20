@@ -94,3 +94,14 @@ The [prior-art inventory](prior-art.md) now includes the Kotlin Lucene port's ac
 One self-identified fluent Amharic reviewer confirmed the eight displayed spelling-equivalence pairs all preserve the intended meaning. The judgments are recorded under an anonymous reviewer identifier in [the spelling review pilot](../bench/review-data/README.md). This supports the eight individual examples only. Independent review coverage remains zero and inter-reviewer agreement is unavailable. No claim of real-world search accuracy or complete rule sign-off follows from the pilot.
 
 The candidate generator now supports exactly two or three simultaneous Amharic letter substitutions, retaining the original source ID, individual rule IDs and offsets. The output is bounded and deterministic. Existing single-change candidate IDs are preserved. On the current fixture, two additional pairs are generated from `ጸሐፊ` and await review. All 29 Python tests pass. This prepares the multi-variant dataset needed to examine Meilisearch's generic typo tolerance on actual words.
+
+## Real article source retrieval pilot
+
+The Wikimedia importer retrieved five Amharic Wikipedia articles at pinned revisions 396225, 385640, 395176, 395302 and 359914, with article attribution, CC BY-SA 4.0 metadata and disclosure of extraction changes. Retrieving revision 396225 independently produced the same document. The local pool contains 2,124 characters and generated 21 two-letter variants from ten distinct words across five article groups. Corpus files remain local under ignored `bench/results/`.
+
+| Engine | Raw source found | Normalized source found | Raw first rank | Normalized first rank |
+|---|---:|---:|---:|---:|
+| SQLite FTS5 | 0/21 | 21/21 | Not recorded | Not recorded |
+| Meilisearch v1.15.2, default typo tolerance | 6/21 | 21/21 | 4/21 | 17/21 |
+
+This diagnostic measures retrieval of the known source article for generated variants. It leaves semantic equivalence and the relevance of other articles unjudged. The results motivate the next native review round and broader independent relevance collection. They do not establish a population-level improvement. The [review protocol](../bench/REVIEW.md) includes reproducible commands.
