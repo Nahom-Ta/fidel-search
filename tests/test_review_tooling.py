@@ -1,7 +1,7 @@
 import unittest
 
 from bench.reviews import review_summary
-from bench.variants import generate_variants
+from bench.variants import generate_multi_variants, generate_variants
 from fidel_search.normalization import normalize
 
 
@@ -19,6 +19,25 @@ class VariantTests(unittest.TestCase):
         self.assertEqual([item.query for item in generate_variants("doc", "ሐ፡ሠ", "ti")], ["ሐ ሠ"])
         self.assertEqual(len(generate_variants("doc", "ሀ" * 1000, limit=3)), 3)
         self.assertEqual(generate_variants("doc", "ሀ", limit=0), [])
+
+    def test_multi_variants_preserve_order_and_provenance(self):
+        variants = generate_multi_variants("doc", "ሀ፡ሰጸ", limit=3)
+        self.assertEqual(len(variants), 3)
+        self.assertEqual(variants[0].positions, (0, 2))
+        self.assertEqual(variants[0].rule_ids, ("AM-H", "AM-S"))
+        self.assertEqual(len({item.candidate_id for item in variants}), 3)
+        self.assertEqual(variants, generate_multi_variants("doc", "ሀ፡ሰጸ", limit=3))
+        for item in variants:
+            self.assertEqual(normalize(item.query), normalize(item.original))
+            self.assertEqual(item.to_record()["review_status"], "pending")
+            self.assertEqual(sum(a != b for a, b in zip(item.original, item.query)), 2)
+
+    def test_multi_variants_are_bounded_and_language_specific(self):
+        variants = generate_multi_variants("doc", "ሀ" * 1000, limit=2, changes=3)
+        self.assertEqual(len(variants), 2)
+        self.assertEqual(len(variants[0].positions), 3)
+        self.assertEqual(generate_multi_variants("doc", "ሀሰጸ", "ti"), [])
+        self.assertEqual(generate_multi_variants("doc", "ሀ", limit=2), [])
 
 
 class ReviewTests(unittest.TestCase):

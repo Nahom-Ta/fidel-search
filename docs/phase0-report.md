@@ -92,3 +92,5 @@ The [prior-art inventory](prior-art.md) now includes the Kotlin Lucene port's ac
 ## First native-language review
 
 One self-identified fluent Amharic reviewer confirmed the eight displayed spelling-equivalence pairs all preserve the intended meaning. The judgments are recorded under an anonymous reviewer identifier in [the spelling review pilot](../bench/review-data/README.md). This supports the eight individual examples only. Independent review coverage remains zero and inter-reviewer agreement is unavailable. No claim of real-world search accuracy or complete rule sign-off follows from the pilot.
+
+The candidate generator now supports exactly two or three simultaneous Amharic letter substitutions, retaining the original source ID, individual rule IDs and offsets. The output is bounded and deterministic. Existing single-change candidate IDs are preserved. On the current fixture, two additional pairs are generated from `ጸሐፊ` and await review. All 29 Python tests pass. This prepares the multi-variant dataset needed to examine Meilisearch's generic typo tolerance on actual words.
