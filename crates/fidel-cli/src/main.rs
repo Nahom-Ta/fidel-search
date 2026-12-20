@@ -1,9 +1,10 @@
-use fidel_core::{normalize, Language, Options};
+use fidel_core::{normalize, normalize_numerals, Language, Options};
 use std::io::{self, Read};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut args = std::env::args().skip(1);
     let mut options = Options::default();
+    let mut numerals = false;
     let mut input = Vec::new();
     while let Some(arg) = args.next() {
         match arg.as_str() {
@@ -15,8 +16,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 };
             }
             "--no-fold" => options.fold_homophones = false,
+            "--numerals" => numerals = true,
             "--help" | "-h" => {
-                println!("fidel-cli [--language am|ti] [--no-fold] [text...]\nReads stdin when text is omitted.");
+                println!("fidel-cli [--language am|ti] [--no-fold] [--numerals] [text...]\nReads stdin when text is omitted.");
                 return Ok(());
             }
             "--" => {
@@ -34,6 +36,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     } else {
         input.join(" ")
     };
-    print!("{}", normalize(&text, options));
+    let text = normalize(&text, options);
+    if numerals {
+        print!("{}", normalize_numerals(&text));
+    } else {
+        print!("{text}");
+    }
     Ok(())
 }

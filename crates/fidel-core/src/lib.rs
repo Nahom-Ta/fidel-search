@@ -3,6 +3,9 @@
 
 use unicode_normalization::UnicodeNormalization;
 
+mod numerals;
+pub use numerals::{normalize_numerals, parse_ethiopic_number};
+
 /// Selects a language-specific normalization profile.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Language {

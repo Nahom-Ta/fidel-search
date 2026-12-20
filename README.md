@@ -7,9 +7,12 @@ python -m unittest discover -s tests -v
 python -m fidel_search.benchmark
 cargo test --workspace
 cargo run -p fidel-cli -- --language am "ሐብታሙ"
+cargo run -p fidel-cli -- --numerals "፳፫፻፵፭"
 ```
 
 The Rust library and Python experiment share the same conformance vectors. The benchmark compares raw search, normalized search, and exact-spelling-first ranking backed by normalized matches.
+
+The optional `--numerals` flag converts supported Ethiopic numeral runs to decimal values, such as `፳፫፻፵፭` to `2345`. Unsupported or malformed runs are preserved.
 
 Run the engine smoke experiment with Docker:
 
