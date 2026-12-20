@@ -1,5 +1,6 @@
 """Reproducible synthetic lexical-retrieval smoke experiment."""
 
+import argparse
 import json
 import math
 import sqlite3
@@ -8,22 +9,64 @@ from pathlib import Path
 from .normalization import normalize
 
 
-def score(found: list[str], relevant: set[str]) -> dict[str, float]:
-    """Compute binary relevance metrics with explicit cutoff denominators."""
+def score(found: list[str], relevant: set[str] | dict[str, int]) -> dict[str, float]:
+    """Compute ranked metrics; grade zero and unjudged items receive no gain."""
+    grades = {doc: 1 for doc in relevant} if isinstance(relevant, set) else relevant
+    if any(type(grade) is not int or grade not in (0, 1, 2) for grade in grades.values()):
+        raise ValueError("Relevance grades must be integers 0, 1 or 2")
+    positive = {doc for doc, grade in grades.items() if grade > 0}
     unique = list(dict.fromkeys(found))
     top_ten = unique[:10]
-    dcg = sum(1 / math.log2(rank + 2) for rank, doc in enumerate(top_ten) if doc in relevant)
-    ideal = sum(1 / math.log2(rank + 2) for rank in range(min(10, len(relevant))))
+    dcg = sum((2 ** grades.get(doc, 0) - 1) / math.log2(rank + 2) for rank, doc in enumerate(top_ten))
+    ideal = sum((2 ** grade - 1) / math.log2(rank + 2) for rank, grade in enumerate(sorted(grades.values(), reverse=True)[:10]))
     return {
-        "recall_at_100": len(relevant.intersection(unique[:100])) / len(relevant),
-        "precision_at_10": len(relevant.intersection(top_ten)) / 10,
-        "mrr_at_10": next((1 / (rank + 1) for rank, doc in enumerate(top_ten) if doc in relevant), 0.0),
-        "ndcg_at_10": dcg / ideal,
+        "recall_at_100": len(positive.intersection(unique[:100])) / len(positive) if positive else 0.0,
+        "precision_at_10": len(positive.intersection(top_ten)) / 10,
+        "mrr_at_10": next((1 / (rank + 1) for rank, doc in enumerate(top_ten) if doc in positive), 0.0),
+        "ndcg_at_10": dcg / ideal if ideal else 0.0,
     }
 
 
 def phrase(value: str) -> str:
     return '"' + value.replace('"', '""') + '"'
+
+
+def validate_fixture(fixture: dict) -> dict:
+    """Reject ambiguous references before comparing retrieval systems."""
+    documents, queries = fixture["documents"], fixture["queries"]
+    if not documents or not queries:
+        raise ValueError("Fixture needs documents and queries")
+    ids = set()
+    for doc in documents:
+        if not isinstance(doc["id"], str) or not doc["id"] or doc["id"] in ids:
+            raise ValueError("Document IDs must be unique nonempty strings")
+        if not isinstance(doc["text"], str) or not doc["text"].strip():
+            raise ValueError("Document text must be nonempty")
+        ids.add(doc["id"])
+    for query in queries:
+        if not isinstance(query["query"], str) or not query["query"].strip() or not isinstance(query["kind"], str) or not query["kind"].strip():
+            raise ValueError("Queries must include nonempty text and kind")
+        if ("grades" in query) == ("relevant" in query):
+            raise ValueError("Supply exactly one relevance representation per query")
+        if "grades" in query:
+            grades = query["grades"]
+            if not isinstance(grades, dict):
+                raise ValueError("Grades must map document IDs to integers")
+            score([], grades)
+        else:
+            relevant = query["relevant"]
+            if not isinstance(relevant, list) or len(set(relevant)) != len(relevant):
+                raise ValueError("Relevant document IDs must be a unique list")
+            grades = {doc: 1 for doc in relevant}
+        if set(grades) - ids:
+            raise ValueError("Unknown document in relevance judgments")
+        if query.get("source_id") is not None and not isinstance(query["source_id"], str):
+            raise ValueError("Source ID must be a string")
+    return fixture
+
+
+def relevance(query: dict) -> set[str] | dict[str, int]:
+    return query["grades"] if "grades" in query else set(query["relevant"])
 
 
 def evaluate(documents: list[dict], queries: list[dict], *, mode: str) -> dict:
@@ -44,8 +87,8 @@ def evaluate(documents: list[dict], queries: list[dict], *, mode: str) -> dict:
                 found = folded
             else:
                 found = list(dict.fromkeys(raw + folded))
-            expected = set(item["relevant"])
-            results.append({"query": item["query"], "kind": item["kind"], "found": found, "metrics": score(found, expected)})
+            expected = relevance(item)
+            results.append({"query": item["query"], "kind": item["kind"], "source_id": item.get("source_id"), "found": found, "metrics": score(found, expected)})
     groups = {"all": results}
     for item in results:
         groups.setdefault(item["kind"], []).append(item)
@@ -54,8 +97,17 @@ def evaluate(documents: list[dict], queries: list[dict], *, mode: str) -> dict:
 
 
 def main() -> None:
-    fixture = json.loads((Path(__file__).parent.parent / "bench" / "smoke.json").read_text(encoding="utf-8"))
-    print(json.dumps({mode: evaluate(fixture["documents"], fixture["queries"], mode=mode) for mode in ("raw", "folded", "exact_first")}, ensure_ascii=False, indent=2))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--fixture", type=Path, default=Path(__file__).parent.parent / "bench" / "smoke.json")
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    fixture = validate_fixture(json.loads(args.fixture.read_text(encoding="utf-8")))
+    report = json.dumps({mode: evaluate(fixture["documents"], fixture["queries"], mode=mode) for mode in ("raw", "folded", "exact_first")}, ensure_ascii=False, indent=2)
+    if args.output:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(report + "\n", encoding="utf-8")
+    else:
+        print(report)
 
 
 if __name__ == "__main__":

@@ -63,3 +63,7 @@ Generated eight pending spelling and separator candidates from the existing synt
 The [data license inventory](data-licenses.md) confirms the 68,000-pair V2 retrieval benchmark is declared CC BY-NC-SA 4.0 and is unsuitable for our planned commercial-compatible corpus. Several reference models declare MIT, but underlying training sources still require review. No model weights or externally licensed documents have been imported.
 
 An opt-in Ethiopic numeral converter now exists in both Rust and Python, guided by Unicode's Ethiopic description. Fifteen shared numeral cases cover ordinary values, mixed scripts, malformed runs and the supported maximum. Rust's three unit tests, sixteen Python tests and Clippy pass. Higher-order traditional notation is intentionally left unchanged pending review. This feature has not yet been measured in real engine retrieval.
+
+## Statistical evaluation tooling
+
+Ranked evaluation now supports graded relevance, validates fixture document references, and accepts external fixtures in the SQLite and Docker engine runners. The paired comparison groups related variants by source, produces percentile bootstrap intervals, and computes a paired sign-flip p-value. On the existing six synthetic queries (four independent source groups), exact-first versus raw SQLite has a mean group nDCG@10 delta of +0.625 and p = 0.25. This is insufficient statistical evidence for a general improvement claim. Twenty-two Python tests pass, including metric, pairing and fixture validation cases.

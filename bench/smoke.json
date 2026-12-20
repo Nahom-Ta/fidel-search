@@ -6,11 +6,11 @@
     {"id": "4", "text": "ምሳሌ"}
   ],
   "queries": [
-    {"query": "ሐብታሙ", "kind": "variant", "relevant": ["1"]},
-    {"query": "ኀብታሙ", "kind": "variant", "relevant": ["1"]},
-    {"query": "ሠላም", "kind": "variant", "relevant": ["2"]},
-    {"query": "ፀሐፊ", "kind": "variant", "relevant": ["3"]},
-    {"query": "ሰላም ዓለም", "kind": "separator", "relevant": ["2"]},
-    {"query": "ምሳሌ", "kind": "exact", "relevant": ["4"]}
+    {"query": "ሐብታሙ", "kind": "variant", "source_id": "1", "relevant": ["1"]},
+    {"query": "ኀብታሙ", "kind": "variant", "source_id": "1", "relevant": ["1"]},
+    {"query": "ሠላም", "kind": "variant", "source_id": "2", "relevant": ["2"]},
+    {"query": "ፀሐፊ", "kind": "variant", "source_id": "3", "relevant": ["3"]},
+    {"query": "ሰላም ዓለም", "kind": "separator", "source_id": "2", "relevant": ["2"]},
+    {"query": "ምሳሌ", "kind": "exact", "source_id": "4", "relevant": ["4"]}
   ]
 }

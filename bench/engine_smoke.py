@@ -8,7 +8,7 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 from uuid import uuid4
 
-from fidel_search.benchmark import score
+from fidel_search.benchmark import score, relevance, validate_fixture
 from fidel_search.normalization import normalize
 
 
@@ -41,7 +41,7 @@ def evaluate_meili(base, fixture, folded):
         for query in fixture["queries"]:
             response = request(base, "POST", f"/indexes/{index}/search", {"q": transform(query["query"]), "limit": 100})
             ids = [hit["id"] for hit in response["hits"]]
-            yield dict(query=query["query"], kind=query["kind"], ids=ids, metrics=score(ids, set(query["relevant"])))
+            yield dict(query=query["query"], kind=query["kind"], source_id=query.get("source_id"), ids=ids, metrics=score(ids, relevance(query)))
     finally:
         wait_task(base, request(base, "DELETE", f"/indexes/{index}"))
 
@@ -57,7 +57,7 @@ def evaluate_opensearch(base, fixture, folded):
         for query in fixture["queries"]:
             response = request(base, "POST", f"/{index}/_search", {"query": {"match_phrase": {"text": transform(query["query"])}}, "size": 100})
             ids = [hit["_id"] for hit in response["hits"]["hits"]]
-            yield dict(query=query["query"], kind=query["kind"], ids=ids, metrics=score(ids, set(query["relevant"])))
+            yield dict(query=query["query"], kind=query["kind"], source_id=query.get("source_id"), ids=ids, metrics=score(ids, relevance(query)))
     finally:
         request(base, "DELETE", f"/{index}")
 
@@ -81,14 +81,15 @@ def evaluate_postgres(fixture, folded):
         raise RuntimeError(f"Expected {len(fixture['queries'])} PostgreSQL results, got {len(rows)}")
     for query, row in zip(fixture["queries"], rows):
         ids = json.loads(row)
-        yield dict(query=query["query"], kind=query["kind"], ids=ids, metrics=score(ids, set(query["relevant"])))
+        yield dict(query=query["query"], kind=query["kind"], source_id=query.get("source_id"), ids=ids, metrics=score(ids, relevance(query)))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("engine", choices=("meili", "opensearch", "postgres"))
+    parser.add_argument("--fixture", type=Path, default=Path(__file__).with_name("smoke.json"))
     args = parser.parse_args()
-    fixture = json.loads(Path(__file__).with_name("smoke.json").read_text(encoding="utf-8"))
+    fixture = validate_fixture(json.loads(args.fixture.read_text(encoding="utf-8")))
     if args.engine == "postgres":
         results = {mode: list(evaluate_postgres(fixture, folded)) for mode, folded in (("raw", False), ("folded", True))}
     else:

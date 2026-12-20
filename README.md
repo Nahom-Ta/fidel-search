@@ -12,6 +12,15 @@ cargo run -p fidel-cli -- --numerals "፳፫፻፵፭"
 
 The Rust library and Python experiment share the same conformance vectors. The benchmark compares raw search, normalized search, and exact-spelling-first ranking backed by normalized matches.
 
+To compare paired results with source-grouped uncertainty estimates:
+
+```sh
+python -X utf8 -m fidel_search.benchmark --output bench/results/smoke-report.json
+python -X utf8 -m bench.compare bench/results/smoke-report.json
+```
+
+Custom fixtures can supply binary relevance lists or graded judgments using `grades` mappings where 0 is irrelevant, 1 is partially relevant, and 2 is highly relevant. See [evaluation methodology](bench/METHODOLOGY.md).
+
 The optional `--numerals` flag converts supported Ethiopic numeral runs to decimal values, such as `፳፫፻፵፭` to `2345`. Unsupported or malformed runs are preserved.
 
 Run the engine smoke experiment with Docker:
