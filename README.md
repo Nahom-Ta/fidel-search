@@ -12,6 +12,8 @@ python -X utf8 -m fidel_search --db demo.sqlite --numerals search "2016"
 
 The persistent SQLite index accepts JSONL records with string `id` and `text` fields. Adding an existing ID replaces its text; the `remove` command deletes its entries. Results preserve original text and indicate whether they matched exactly or through normalization. Keep the same language and numeral settings when reopening a database. The current CLI performs phrase matching, and Amharic folding is provisional pending language review.
 
+To install the development package from a checkout, run `python -m pip install .` and use the `fidel-search` command in place of `python -m fidel_search`. This package is currently a development build and has not been released on PyPI.
+
 ```sh
 python -m unittest discover -s tests -v
 python -m fidel_search.benchmark

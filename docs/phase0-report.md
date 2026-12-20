@@ -71,3 +71,5 @@ Ranked evaluation now supports graded relevance, validates fixture document refe
 ## Offline user-facing index prototype
 
 Added a persistent SQLite FTS5 index and CLI for importing JSONL documents with stable IDs, replacing or removing records, exact-first phrase search, and opt-in numeral search. The stored original text is returned unchanged. Updates to originals and both FTS indexes are atomic, and persisted language settings prevent accidental mismatches across sessions. Tests cover persistence, exact ranking, replacement and removal, invalid batch rollback, numeral opt-in behavior, and query limits. This is a standalone experimental interface and does not substitute for the planned upstream engine integration.
+
+The development Python wheel (`0.1.0.dev0`) builds successfully without runtime dependencies. Installed into an isolated workspace directory, it imports and locates the original Amharic document using a variant query. The artifact is local only; no package has been published to PyPI. CI now includes a wheel-build step on Linux.
