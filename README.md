@@ -11,6 +11,16 @@ cargo run -p fidel-cli -- --language am "ሐብታሙ"
 
 The Rust library and Python experiment share the same conformance vectors. The benchmark compares raw search, normalized search, and exact-spelling-first ranking backed by normalized matches.
 
+Run the engine smoke experiment with Docker:
+
+```sh
+docker compose -f bench/compose.yml up -d postgres
+python -X utf8 -m bench.engine_smoke postgres
+docker compose -f bench/compose.yml stop postgres
+```
+
+The PostgreSQL 15 configuration uses `simple` full-text search and disposable data. Meilisearch and OpenSearch runners are included but have not yet been executed. They can be started independently using their Compose service names. The specialized PostgreSQL 18 Charabia extension is a separate pending experiment.
+
 The included corpus is synthetic and the expected matches are provisional, not a human-judged relevance collection. See [Phase 0](docs/phase0-report.md) for the outstanding validation work and [normalization rules](spec/normalization.md) for the current hypotheses.
 
 ## License

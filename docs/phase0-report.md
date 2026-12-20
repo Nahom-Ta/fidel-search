@@ -51,3 +51,7 @@ Rust 1.86 was found at the local Cargo installation. A Rust core and CLI now com
 GitHub searches scoped to Meilisearch and OpenSearch also returned no matching issues for the same terms. The proposed name was not found on Nahom-Ta's GitHub account, and registry API lookups returned HTTP 404 for `fidel-search` on crates.io, PyPI and npm and `fidel_search` on pub.dev. These checks do not reserve package names. The upstream proposal remains a draft in `docs/charabia-proposal.md`.
 
 Rust formatting and Clippy (warnings denied) passed locally. CI is configured to repeat the checks on Linux, Windows, and macOS with immutable action revisions.
+
+## Engine smoke test
+
+The initial GitHub Actions matrix passed. Docker Desktop became available, but Docker Hub image pulls failed with a connection-refused error. PostgreSQL 15 was already cached, so a disposable local database was tested using its `simple` text search configuration. All six fixture queries were executed against original and normalized text. Raw retrieval found 2/6 targets and normalized retrieval found 6/6, independently reproducing the SQLite smoke finding. This uses matching with document ID ordering, not a production ranking configuration. PostgreSQL 18 with pg_charabia, Meilisearch and OpenSearch remain untested; their results must not be inferred from this experiment.

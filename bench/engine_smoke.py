@@ -1,0 +1,101 @@
+"""Run the synthetic fixture on disposable Meilisearch and OpenSearch indexes."""
+
+import argparse
+import json
+import subprocess
+import time
+from pathlib import Path
+from urllib.request import Request, urlopen
+from uuid import uuid4
+
+from fidel_search.benchmark import score
+from fidel_search.normalization import normalize
+
+
+def request(base: str, method: str, path: str, payload=None):
+    data = None if payload is None else json.dumps(payload).encode()
+    with urlopen(Request(base + path, data=data, method=method, headers={"Content-Type": "application/json"}), timeout=15) as response:
+        body = response.read()
+        return json.loads(body) if body else None
+
+
+def wait_task(base: str, task: dict) -> None:
+    for _ in range(100):
+        result = request(base, "GET", f"/tasks/{task['taskUid']}")
+        if result["status"] == "succeeded":
+            return
+        if result["status"] in {"failed", "canceled"}:
+            raise RuntimeError(result)
+        time.sleep(0.2)
+    raise TimeoutError("Meilisearch task did not finish")
+
+
+def evaluate_meili(base, fixture, folded):
+    index = "fidel_" + uuid4().hex
+    transform = normalize if folded else lambda text: text
+    wait_task(base, request(base, "POST", "/indexes", {"uid": index, "primaryKey": "id"}))
+    try:
+        docs = [{"id": doc["id"], "text": transform(doc["text"])} for doc in fixture["documents"]]
+        wait_task(base, request(base, "PUT", f"/indexes/{index}/settings/searchable-attributes", ["text"]))
+        wait_task(base, request(base, "POST", f"/indexes/{index}/documents", docs))
+        for query in fixture["queries"]:
+            response = request(base, "POST", f"/indexes/{index}/search", {"q": transform(query["query"]), "limit": 100})
+            ids = [hit["id"] for hit in response["hits"]]
+            yield dict(query=query["query"], kind=query["kind"], ids=ids, metrics=score(ids, set(query["relevant"])))
+    finally:
+        wait_task(base, request(base, "DELETE", f"/indexes/{index}"))
+
+
+def evaluate_opensearch(base, fixture, folded):
+    index = "fidel_" + uuid4().hex
+    transform = normalize if folded else lambda text: text
+    request(base, "PUT", f"/{index}", {"mappings": {"properties": {"text": {"type": "text", "analyzer": "standard"}}}})
+    try:
+        for doc in fixture["documents"]:
+            request(base, "PUT", f"/{index}/_doc/{doc['id']}", {"text": transform(doc["text"])})
+        request(base, "POST", f"/{index}/_refresh")
+        for query in fixture["queries"]:
+            response = request(base, "POST", f"/{index}/_search", {"query": {"match_phrase": {"text": transform(query["query"])}}, "size": 100})
+            ids = [hit["_id"] for hit in response["hits"]["hits"]]
+            yield dict(query=query["query"], kind=query["kind"], ids=ids, metrics=score(ids, set(query["relevant"])))
+    finally:
+        request(base, "DELETE", f"/{index}")
+
+
+def evaluate_postgres(fixture, folded):
+    transform = normalize if folded else lambda text: text
+    def literal(value):
+        return "'" + value.replace("'", "''") + "'"
+
+    statements = ["CREATE TEMP TABLE docs (id text, text text);"]
+    for doc in fixture["documents"]:
+        statements.append(f"INSERT INTO docs VALUES ({literal(doc['id'])}, {literal(transform(doc['text']))});")
+    for query in fixture["queries"]:
+        value = literal(transform(query["query"]))
+        statements.append(f"SELECT COALESCE(json_agg(id ORDER BY id), '[]'::json) FROM docs WHERE to_tsvector('simple', text) @@ plainto_tsquery('simple', {value});")
+    compose = str(Path(__file__).with_name("compose.yml"))
+    process = subprocess.run(["docker", "compose", "-f", compose, "exec", "-T", "postgres", "psql", "-U", "postgres", "-d", "fidel_lab", "-X", "-qAt", "-v", "ON_ERROR_STOP=1"],
+                             input="\n".join(statements), encoding="utf-8", capture_output=True, check=True)
+    rows = process.stdout.splitlines()
+    if len(rows) != len(fixture["queries"]):
+        raise RuntimeError(f"Expected {len(fixture['queries'])} PostgreSQL results, got {len(rows)}")
+    for query, row in zip(fixture["queries"], rows):
+        ids = json.loads(row)
+        yield dict(query=query["query"], kind=query["kind"], ids=ids, metrics=score(ids, set(query["relevant"])))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("engine", choices=("meili", "opensearch", "postgres"))
+    args = parser.parse_args()
+    fixture = json.loads(Path(__file__).with_name("smoke.json").read_text(encoding="utf-8"))
+    if args.engine == "postgres":
+        results = {mode: list(evaluate_postgres(fixture, folded)) for mode, folded in (("raw", False), ("folded", True))}
+    else:
+        evaluate, base = {"meili": (evaluate_meili, "http://127.0.0.1:17700"), "opensearch": (evaluate_opensearch, "http://127.0.0.1:19200")}[args.engine]
+        results = {mode: list(evaluate(base, fixture, folded)) for mode, folded in (("raw", False), ("folded", True))}
+    print(json.dumps(results, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()

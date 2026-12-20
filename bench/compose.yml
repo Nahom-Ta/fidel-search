@@ -1,0 +1,29 @@
+name: fidel-search-benchmark
+services:
+  meili:
+    image: getmeili/meilisearch:v1.15.2
+    environment:
+      MEILI_ENV: development
+      MEILI_NO_ANALYTICS: "true"
+    ports:
+      - "127.0.0.1:17700:7700"
+    tmpfs:
+      - /meili_data
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust
+      POSTGRES_DB: fidel_lab
+    tmpfs:
+      - /var/lib/postgresql/data
+  opensearch:
+    image: opensearchproject/opensearch:3.0.0
+    environment:
+      discovery.type: single-node
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      DISABLE_SECURITY_PLUGIN: "true"
+      OPENSEARCH_JAVA_OPTS: "-Xms512m -Xmx512m"
+    ports:
+      - "127.0.0.1:19200:9200"
+    tmpfs:
+      - /usr/share/opensearch/data:uid=1000,gid=1000
