@@ -1,0 +1,16 @@
+{
+  "documents": [
+    {"id": "1", "text": "ሀብታሙ"},
+    {"id": "2", "text": "ሰላም፡ዓለም"},
+    {"id": "3", "text": "ጸሐፊ"},
+    {"id": "4", "text": "ምሳሌ"}
+  ],
+  "queries": [
+    {"query": "ሐብታሙ", "kind": "variant", "relevant": ["1"]},
+    {"query": "ኀብታሙ", "kind": "variant", "relevant": ["1"]},
+    {"query": "ሠላም", "kind": "variant", "relevant": ["2"]},
+    {"query": "ፀሐፊ", "kind": "variant", "relevant": ["3"]},
+    {"query": "ሰላም ዓለም", "kind": "separator", "relevant": ["2"]},
+    {"query": "ምሳሌ", "kind": "exact", "relevant": ["4"]}
+  ]
+}

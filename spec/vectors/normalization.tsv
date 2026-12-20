@@ -1,0 +1,8 @@
+language	fold	input	expected
+am	true	ሐብታሙ ኀብታሙ ሠላም ፀሐፊ	ሀብታሙ ሀብታሙ ሰላም ጸሀፊ
+ti	true	ሓደ፡ሐ	ሓደ ሐ
+am	false	ሐ፡ሠ	ሐ ሠ
+am	true	hello ሐ፡፩ ዐ café	hello ሀ ፩ ዐ café
+am	true	ሑሒሓሔሕሖ ኁኂኃኄኅኆ	ሁሂሃሄህሆ ሁሂሃሄህሆ
+am	true	ሡሢሣሤሥሦ ፁፂፃፄፅፆ	ሱሲሳሴስሶ ጹጺጻጼጽጾ
+am	true	café	café

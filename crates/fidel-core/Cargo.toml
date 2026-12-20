@@ -1,0 +1,9 @@
+[package]
+name = "fidel-core"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "Experimental Ethiopic search normalization"
+
+[dependencies]
+unicode-normalization = "0.1.24"

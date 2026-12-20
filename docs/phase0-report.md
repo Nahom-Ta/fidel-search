@@ -1,0 +1,53 @@
+# Phase 0 validation progress
+
+Status: **in progress**. The preliminary experiment supports testing the normalization hypothesis further; it does not establish application-level relevance or approval to publish integration changes.
+
+## Repositories examined
+
+| Repository | Observed root license | Findings / research status |
+|---|---|---|
+| meilisearch/charabia | MIT | Read contribution guide, Arabic character normalizer, registration pipeline. Separates lossless segmentation from lossy normalization. No Ethiopic normalizer appears in the registration list at `bc63b98`. |
+| bikoendalew/amharic-normalizer | MIT | Read `normalizer.py` at `57453e6`. Basic homophone groups are explicit; additional ain folding is opt-in. |
+| Dallol-AI/ALTK | Unverified | Read `altk/normalization.py` at `ae064b2`; aggressive vowel and letter substitutions differ from the conservative normalizer. Do not reuse code pending license verification. |
+| rasyosef/amharic-neural-ir | MIT (code) | Read README at `5ee05f0`. Existing dense, sparse and late-interaction models; data and model licenses require separate verification. |
+| nypava/Fidel | GNU GPL version 3 text | Cloned; review transliteration design and exact license grant before using. No code copied into the prototype. |
+| IsaakAlemu/amharic-rag-assistant | MIT | Cloned; hybrid retrieval implementation review pending. |
+| Beki-hck/amharic-llm-bench | MIT (root) | Cloned; evaluation data license and scoring review pending. |
+| hhkbble/pg_charabia | MIT (original code) | Cloned; bundled third-party terms and integration review pending. |
+
+Research clones are outside the project directory. No upstream PR or issue has been opened.
+
+## First empirical result
+
+SQLite FTS5, in-memory, with four synthetic documents and six manually specified test cases. Raw phrase retrieval found two of six expected documents (mean recall 0.3333); normalizing both indexed text and queries found six of six (1.0000). All four spelling-variant queries failed raw retrieval and matched after normalization. The separator and exact-query cases passed in both configurations.
+
+These fixtures deliberately demonstrate the rule mechanism; there are too few cases and no negatively judged documents to infer population relevance, statistical significance, or precision. Five normalization unit tests pass.
+
+## Remaining validation gate
+
+- Confirm existing upstream issues and implementations in Charabia, Lucene, OpenSearch and Meilisearch.
+- Study Lucene, OpenSearch and the remaining mentor-recommended repositories, including license provenance and pinned revisions.
+- Validate available publication names before creating a public project or packages.
+- Run actual Meilisearch, OpenSearch and PostgreSQL baseline experiments. Docker CLI exists locally; the Linux engine is not running or reachable. Rust compiler and Cargo were not found on PATH.
+- Obtain native-speaker review for the provisional rule list and establish a second reviewer for a sample of graded queries.
+- Verify licenses of every candidate model and dataset before importing or redistributing any data.
+- Draft an upstream Charabia issue for review and produce a documented go/no-go decision.
+
+Next steps are prior-art investigation, baseline infrastructure, and building a human-judged dataset. Do not treat the synthetic recall result as a production benchmark.
+
+## Follow-up experiments and prior art
+
+- `amharic-rag-assistant/src/query_normalization.py` documents a 329-question holdout in which query-only normalization reduced Hit@1 by 14.29 percentage points. This is a reported upstream result, not independently reproduced. It motivates keeping dense retrieval input intact and evaluating lexical normalization on both documents and queries separately.
+- `amharic-llm-bench/src/amharic_bench/normalize.py` uses Unicode family offsets, additional letter and punctuation folds, and Ethiopic numerals for answer grading. Search scoring is a different task; the aggressive rules remain disabled pending review.
+- `Fidel/fidel/transliterate.py` uses a dictionary-based transliterator and optional SymSpell correction. The source has GPLv3 license text; this implementation is research only and not incorporated.
+- `pg_charabia` exposes PostgreSQL 18 lexical dictionaries and parser routes. Its fixed language routing means an upstream Charabia normalizer alone may not automatically enable Amharic through the PostgreSQL extension.
+- GitHub CLI searches for `Amharic OR Ethiopic OR Tigrinya` scoped to `meilisearch/charabia` and `apache/lucene` returned no matching issues. This is limited search evidence, not proof no equivalent work exists.
+- Cloned `lucene-kmp` (Apache-2.0 root license); sparse analyzer checkout pending. Lucene and OpenSearch sparse clones have incomplete checkouts after network errors. They are not yet reviewed.
+
+The updated Python benchmark reports Recall@100, MRR@10, nDCG@10 and Precision@10 for exact, separator and spelling-variant subsets. On the synthetic six-query fixture, raw recall remains 0.3333 and the normalized and exact-first conditions both reach 1.0. An extra artificial spelling collision test demonstrates that exact-first ranking preserves the exact result ahead of the folded match.
+
+Rust 1.86 was found at the local Cargo installation. A Rust core and CLI now compile, and Rust and Python pass the same seven provisional conformance vectors. The core has no network calls or AI dependencies. Nine Python tests and the Rust conformance test pass. Native-language review and real engine validation remain pending.
+
+GitHub searches scoped to Meilisearch and OpenSearch also returned no matching issues for the same terms. The proposed name was not found on Nahom-Ta's GitHub account, and registry API lookups returned HTTP 404 for `fidel-search` on crates.io, PyPI and npm and `fidel_search` on pub.dev. These checks do not reserve package names. The upstream proposal remains a draft in `docs/charabia-proposal.md`.
+
+Rust formatting and Clippy (warnings denied) passed locally. CI is configured to repeat the checks on Linux, Windows, and macOS with immutable action revisions.

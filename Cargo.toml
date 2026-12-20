@@ -1,0 +1,3 @@
+[workspace]
+members = ["crates/fidel-core", "crates/fidel-cli"]
+resolver = "2"
