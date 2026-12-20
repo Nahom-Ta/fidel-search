@@ -59,3 +59,5 @@ The initial GitHub Actions matrix passed. Docker Desktop became available, but D
 ## Review infrastructure
 
 Generated eight pending spelling and separator candidates from the existing synthetic fixture. Each candidate has a stable ID and references its rule and original text. Only single-character changes that preserve the current normalized form are generated; per-document limits bound the output. Tigrinya letter changes remain disabled. A separate review utility validates independent 0–2 relevance judgments, reports double-review coverage and Cohen's kappa, identifies conflicts, and exports matching judgments only. No generated candidate has been human-reviewed. Fourteen Python tests pass, including the new review and provenance checks.
+
+The [data license inventory](data-licenses.md) confirms the 68,000-pair V2 retrieval benchmark is declared CC BY-NC-SA 4.0 and is unsuitable for our planned commercial-compatible corpus. Several reference models declare MIT, but underlying training sources still require review. No model weights or externally licensed documents have been imported.
