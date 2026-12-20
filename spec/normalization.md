@@ -5,7 +5,7 @@ These are experimental Amharic rules, pending native-language review. No Tigriny
 | Rule | Behavior | Reference | Review |
 |---|---|---|---|
 | NFC | Unicode canonical composition | [UAX #15](https://unicode.org/reports/tr15/) | Pending |
-| Word space | Map U+1361 to ASCII space | [Unicode Ethiopic chart](https://www.unicode.org/charts/PDF/U1200.pdf) | Pending |
+| WORD-SPACE | Map U+1361 to ASCII space | [Unicode Ethiopic chart](https://www.unicode.org/charts/PDF/U1200.pdf) | Pending |
 | AM-H | Map the seven basic orders of ሐ and ኀ to ሀ | [amharic-normalizer](https://github.com/bikoendalew/amharic-normalizer) | Pending |
 | AM-S | Map the seven basic orders of ሠ to ሰ | Same reference | Pending |
 | AM-T | Map the seven basic orders of ፀ to ጸ | Same reference | Pending |

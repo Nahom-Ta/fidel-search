@@ -55,3 +55,7 @@ Rust formatting and Clippy (warnings denied) passed locally. CI is configured to
 ## Engine smoke test
 
 The initial GitHub Actions matrix passed. Docker Desktop became available, but Docker Hub image pulls failed with a connection-refused error. PostgreSQL 15 was already cached, so a disposable local database was tested using its `simple` text search configuration. All six fixture queries were executed against original and normalized text. Raw retrieval found 2/6 targets and normalized retrieval found 6/6, independently reproducing the SQLite smoke finding. This uses matching with document ID ordering, not a production ranking configuration. PostgreSQL 18 with pg_charabia, Meilisearch and OpenSearch remain untested; their results must not be inferred from this experiment.
+
+## Review infrastructure
+
+Generated eight pending spelling and separator candidates from the existing synthetic fixture. Each candidate has a stable ID and references its rule and original text. Only single-character changes that preserve the current normalized form are generated; per-document limits bound the output. Tigrinya letter changes remain disabled. A separate review utility validates independent 0–2 relevance judgments, reports double-review coverage and Cohen's kappa, identifies conflicts, and exports matching judgments only. No generated candidate has been human-reviewed. Fourteen Python tests pass, including the new review and provenance checks.

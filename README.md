@@ -23,6 +23,8 @@ The PostgreSQL 15 configuration uses `simple` full-text search and disposable da
 
 The included corpus is synthetic and the expected matches are provisional, not a human-judged relevance collection. See [Phase 0](docs/phase0-report.md) for the outstanding validation work and [normalization rules](spec/normalization.md) for the current hypotheses.
 
+The [benchmark review protocol](bench/REVIEW.md) provides reproducible candidate generation and independent reviewer agreement measurement. Generated variants always remain pending until human review.
+
 ## License
 
 MIT or Apache-2.0, at your option. Reference repositories are separately licensed and are not bundled here.
