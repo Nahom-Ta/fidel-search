@@ -73,3 +73,16 @@ Ranked evaluation now supports graded relevance, validates fixture document refe
 Added a persistent SQLite FTS5 index and CLI for importing JSONL documents with stable IDs, replacing or removing records, exact-first phrase search, and opt-in numeral search. The stored original text is returned unchanged. Updates to originals and both FTS indexes are atomic, and persisted language settings prevent accidental mismatches across sessions. Tests cover persistence, exact ranking, replacement and removal, invalid batch rollback, numeral opt-in behavior, and query limits. This is a standalone experimental interface and does not substitute for the planned upstream engine integration.
 
 The development Python wheel (`0.1.0.dev0`) builds successfully without runtime dependencies. Installed into an isolated workspace directory, it imports and locates the original Amharic document using a variant query. The artifact is local only; no package has been published to PyPI. CI now includes a wheel-build step on Linux.
+
+## Meilisearch validation: material finding
+
+Downloaded the official [Meilisearch v1.15.2 Windows release](https://github.com/meilisearch/meilisearch/releases/tag/v1.15.2), verified its 119,152,128-byte binary against the release SHA-256 `a38b2c2a1f035b3adb0774af501c90571a883d8e5d8adfc23f3c5f2d7061f22c`, and ran it locally with disposable indexes.
+
+| Condition | Basic fixture targets found | Multi-variant artificial target |
+|---|---:|---|
+| Meilisearch default, raw | 6/6 | Missed; returned only the near-decoy |
+| Meilisearch default, folded | 6/6 | Retrieved at rank 1, near-decoy at rank 2 |
+| Meilisearch typo tolerance disabled, raw | 2/6 | Not measured |
+| Meilisearch typo tolerance disabled, folded | 6/6 | Not measured |
+
+The default engine already handles one-character variant queries in the basic fixture; therefore the original SQLite/PostgreSQL result alone is insufficient to claim a competitive advantage in Meilisearch. The artificial multi-variant fixture (`bench/adversarial-smoke.json`) isolates a failure when several substitutions exceed the generic typo budget. These sequences are constructed probes, not confirmed natural words or human-judged relevance data. A meaningful upstream proposal now requires a real corpus with multi-variant, exact-query and decoy cases, evaluated against default Meilisearch (not just typo tolerance disabled). No upstream issue has been submitted.

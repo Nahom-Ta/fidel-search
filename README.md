@@ -43,7 +43,15 @@ python -X utf8 -m bench.engine_smoke postgres
 docker compose -f bench/compose.yml stop postgres
 ```
 
-The PostgreSQL 15 configuration uses `simple` full-text search and disposable data. Meilisearch and OpenSearch runners are included but have not yet been executed. They can be started independently using their Compose service names. The specialized PostgreSQL 18 Charabia extension is a separate pending experiment.
+The PostgreSQL 15 configuration uses `simple` full-text search and disposable data. The Meilisearch runner has also been tested on the official Windows v1.15.2 binary. Both can be started independently using their Compose service names. OpenSearch and the specialized PostgreSQL 18 Charabia extension are pending experiments.
+
+```sh
+python -X utf8 -m bench.engine_smoke meili
+python -X utf8 -m bench.engine_smoke meili --disable-typo-tolerance
+python -X utf8 -m bench.engine_smoke meili --fixture bench/adversarial-smoke.json
+```
+
+Meilisearch's default typo tolerance already succeeds on the basic smoke cases. The artificial multi-variant case demonstrates a failure of generic typo tolerance that explicit normalization resolves, but real-world advantage has not yet been established.
 
 The included corpus is synthetic and the expected matches are provisional, not a human-judged relevance collection. See [Phase 0](docs/phase0-report.md) for the outstanding validation work and [normalization rules](spec/normalization.md) for the current hypotheses.
 

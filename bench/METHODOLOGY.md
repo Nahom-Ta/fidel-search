@@ -14,3 +14,5 @@ python -X utf8 -m bench.compare bench/results/smoke-report.json
 ```
 
 Six deliberately constructed cases collapse into four source groups. The grouped nDCG@10 delta is +0.625; the exact sign-flip p-value is 0.25. This is a smoke check of the evaluation pipeline, not statistically significant evidence of population-level improvement.
+
+`adversarial-smoke.json` uses artificial letter sequences to probe several simultaneous homophone changes versus a one-character non-equivalent decoy. Its grades are predetermined test expectations, not linguistic judgments. This is useful for demonstrating a specific difference between generic typo tolerance and explicit equivalence rules; it must never be presented as a natural-language benchmark.

@@ -1,0 +1,12 @@
+{
+  "documents": [
+    {"id": "fold-target", "text": "ሀሰጸሁሱጹ"},
+    {"id": "near-decoy", "text": "ሐሠፀሑሡፂ"},
+    {"id": "exact-target", "text": "ምሳሌ"},
+    {"id": "exact-decoy", "text": "ምሳሎ"}
+  ],
+  "queries": [
+    {"query": "ሐሠፀሑሡፁ", "kind": "multi-variant", "source_id": "fold-target", "grades": {"fold-target": 2, "near-decoy": 0, "exact-target": 0, "exact-decoy": 0}},
+    {"query": "ምሳሌ", "kind": "exact", "source_id": "exact-target", "grades": {"fold-target": 0, "near-decoy": 0, "exact-target": 2, "exact-decoy": 0}}
+  ]
+}

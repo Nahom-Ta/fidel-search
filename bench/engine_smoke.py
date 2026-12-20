@@ -30,13 +30,15 @@ def wait_task(base: str, task: dict) -> None:
     raise TimeoutError("Meilisearch task did not finish")
 
 
-def evaluate_meili(base, fixture, folded):
+def evaluate_meili(base, fixture, folded, *, typo_tolerance=True):
     index = "fidel_" + uuid4().hex
     transform = normalize if folded else lambda text: text
     wait_task(base, request(base, "POST", "/indexes", {"uid": index, "primaryKey": "id"}))
     try:
         docs = [{"id": doc["id"], "text": transform(doc["text"])} for doc in fixture["documents"]]
         wait_task(base, request(base, "PUT", f"/indexes/{index}/settings/searchable-attributes", ["text"]))
+        if not typo_tolerance:
+            wait_task(base, request(base, "PATCH", f"/indexes/{index}/settings/typo-tolerance", {"enabled": False}))
         wait_task(base, request(base, "POST", f"/indexes/{index}/documents", docs))
         for query in fixture["queries"]:
             response = request(base, "POST", f"/indexes/{index}/search", {"q": transform(query["query"]), "limit": 100})
@@ -88,10 +90,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("engine", choices=("meili", "opensearch", "postgres"))
     parser.add_argument("--fixture", type=Path, default=Path(__file__).with_name("smoke.json"))
+    parser.add_argument("--disable-typo-tolerance", action="store_true", help="Disable Meilisearch's generic typo tolerance for both conditions")
     args = parser.parse_args()
     fixture = validate_fixture(json.loads(args.fixture.read_text(encoding="utf-8")))
+    if args.disable_typo_tolerance and args.engine != "meili":
+        parser.error("--disable-typo-tolerance requires meili")
     if args.engine == "postgres":
         results = {mode: list(evaluate_postgres(fixture, folded)) for mode, folded in (("raw", False), ("folded", True))}
+    elif args.engine == "meili":
+        results = {mode: list(evaluate_meili("http://127.0.0.1:17700", fixture, folded, typo_tolerance=not args.disable_typo_tolerance)) for mode, folded in (("raw", False), ("folded", True))}
     else:
         evaluate, base = {"meili": (evaluate_meili, "http://127.0.0.1:17700"), "opensearch": (evaluate_opensearch, "http://127.0.0.1:19200")}[args.engine]
         results = {mode: list(evaluate(base, fixture, folded)) for mode, folded in (("raw", False), ("folded", True))}
