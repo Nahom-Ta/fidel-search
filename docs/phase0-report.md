@@ -67,3 +67,7 @@ An opt-in Ethiopic numeral converter now exists in both Rust and Python, guided 
 ## Statistical evaluation tooling
 
 Ranked evaluation now supports graded relevance, validates fixture document references, and accepts external fixtures in the SQLite and Docker engine runners. The paired comparison groups related variants by source, produces percentile bootstrap intervals, and computes a paired sign-flip p-value. On the existing six synthetic queries (four independent source groups), exact-first versus raw SQLite has a mean group nDCG@10 delta of +0.625 and p = 0.25. This is insufficient statistical evidence for a general improvement claim. Twenty-two Python tests pass, including metric, pairing and fixture validation cases.
+
+## Offline user-facing index prototype
+
+Added a persistent SQLite FTS5 index and CLI for importing JSONL documents with stable IDs, replacing or removing records, exact-first phrase search, and opt-in numeral search. The stored original text is returned unchanged. Updates to originals and both FTS indexes are atomic, and persisted language settings prevent accidental mismatches across sessions. Tests cover persistence, exact ranking, replacement and removal, invalid batch rollback, numeral opt-in behavior, and query limits. This is a standalone experimental interface and does not substitute for the planned upstream engine integration.

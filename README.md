@@ -2,6 +2,16 @@
 
 Research prototype for Ethiopic-aware search. The first experiment compares raw SQLite FTS5 token matching with explicit Amharic homophone normalization and Ethiopic word separators. It is deliberately small and runs offline with Python 3.11+.
 
+## Try local document search
+
+```sh
+python -X utf8 -m fidel_search --db demo.sqlite --numerals add bench/demo-documents.jsonl
+python -X utf8 -m fidel_search --db demo.sqlite --numerals search "ሐብታሙ"
+python -X utf8 -m fidel_search --db demo.sqlite --numerals search "2016"
+```
+
+The persistent SQLite index accepts JSONL records with string `id` and `text` fields. Adding an existing ID replaces its text; the `remove` command deletes its entries. Results preserve original text and indicate whether they matched exactly or through normalization. Keep the same language and numeral settings when reopening a database. The current CLI performs phrase matching, and Amharic folding is provisional pending language review.
+
 ```sh
 python -m unittest discover -s tests -v
 python -m fidel_search.benchmark
