@@ -55,12 +55,15 @@ def build_relevance_pool(fixture: dict, runs: dict, *, depth: int = 10) -> list[
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("fixture", type=Path)
-    parser.add_argument("runs", type=Path)
+    parser.add_argument("runs", type=Path, nargs="+")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--depth", type=int, default=10)
     args = parser.parse_args()
     fixture = json.loads(args.fixture.read_text(encoding="utf-8"))
-    runs = json.loads(args.runs.read_text(encoding="utf-8"))
+    runs = {}
+    for index, path in enumerate(args.runs):
+        for mode, rows in json.loads(path.read_text(encoding="utf-8")).items():
+            runs[f"{index}:{mode}"] = rows
     rows = build_relevance_pool(fixture, runs, depth=args.depth)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8")

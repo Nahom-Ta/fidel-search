@@ -42,6 +42,15 @@ python -X utf8 -m bench.relevance_pool bench/results/amwiki-expanded-controls.js
 
 This deduplicates query-document pairs, pools the top ten hits across conditions, includes the known source article, retains attribution and orders candidates by stable ID. Reviewers see only each query, document text and its provenance. Grade these rows independently using `bench.reviews` and retain unresolved rows for further review.
 
+To include the offline character-trigram BM25 baseline in the same experiment:
+
+```sh
+python -X utf8 -m bench.ngram bench/results/amwiki-expanded-controls.json --output bench/results/amwiki-expanded-ngram.json
+python -X utf8 -m bench.relevance_pool bench/results/amwiki-expanded-controls.json bench/results/amwiki-expanded-controls-meili.json bench/results/amwiki-expanded-ngram.json --output bench/results/relevance-review-ngram.jsonl
+```
+
+The expanded pool contains 386 pairs across the same 97 queries. Existing candidate IDs and content are preserved. Keep previously issued review batches available so reviewers can finish them, then collect judgments on any additional pairs before exporting complete query groups from the expanded pool.
+
 For a manageable offline review session, generate a deterministic sample of complete query groups:
 
 ```sh
