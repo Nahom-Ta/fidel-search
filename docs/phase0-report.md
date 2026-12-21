@@ -118,3 +118,7 @@ Retrieved up to ten paragraphs from the same five pinned revisions (12,098 chara
 | Original control for three substitutions (1) | 1 | 1 | 1 | 1 |
 
 For all 47 original controls, individual source ranks were identical. Five controls changed their returned result lists, with 129 total returned hits before normalization and 134 afterward. Those other hits need relevance judgments to determine precision. SQLite likewise retrieved 0/79 raw variants and 79/79 normalized variants, with 47/47 original controls retrieved in either mode. Only five article groups contribute to this constructed source diagnostic. The three-substitution set is especially small and should be expanded before drawing conclusions. All 35 Python tests pass.
+
+## Blinded relevance review pool
+
+The new pooling tool combines top-ten results from the raw and normalized Meilisearch conditions, adds the known source, and deduplicates query-document pairs. Stable ID ordering removes system and rank information from the review view while document provenance remains available. The expanded experiment yielded 256 pending judgment pairs across 97 distinct query strings and five articles. The local review file is ready under ignored `bench/results/relevance-review.jsonl`. Independent human relevance grades are still required before interpreting these results as relevance or precision evidence. All 37 Python tests pass, including alignment and deduplication checks.

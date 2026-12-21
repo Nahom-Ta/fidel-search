@@ -32,6 +32,14 @@ The source probe uses known article occurrences as mechanical targets. The resul
 
 For a larger control experiment, retrieve ten paragraphs per pinned revision and pass `--with-originals` to `bench.source_probe`. This includes every distinct original word once per article alongside its generated variants. To examine three-letter changes, use `--changes 3`. An empty candidate pool produces a clear error. Compare source ranks and returned result counts for original queries as well as variants.
 
+Create an ungraded relevance pool from a saved Meilisearch result JSON and the corresponding fixture:
+
+```sh
+python -X utf8 -m bench.relevance_pool bench/results/amwiki-expanded-controls.json bench/results/amwiki-expanded-controls-meili.json --output bench/results/relevance-review.jsonl
+```
+
+This deduplicates query-document pairs, pools the top ten hits across conditions, includes the known source article, retains attribution and orders candidates by stable ID. Reviewers see only each query, document text and its provenance. Grade these rows independently using `bench.reviews` and retain unresolved rows for further review.
+
 Two fluent reviewers independently grade a candidate against its intended document: 0 = irrelevant, 1 = partially relevant, 2 = relevant. Each records one JSON object per line with `candidate_id`, `reviewer_id` (an agreed pseudonym) and integer `grade`. Do not inspect the second reviewer's decisions before submitting the first set. Avoid recording personal information.
 
 Use the agreement tool to check coverage, Cohen's kappa and disagreements:
