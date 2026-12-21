@@ -59,6 +59,8 @@ python -X utf8 -m bench.review_form bench/results/relevance-review.jsonl --query
 
 Open the HTML file locally in a browser. Each reviewer enters their own pseudonym, reads the query and article excerpt, selects a relevance grade and exports a JSONL file. The page keeps local drafts scoped to the reviewer and batch where browser storage is available. Use the same batch for both independent reviewers, and combine their exported JSONL records into the judgments file for the fixture exporter. The first sample contains 23 pairs across eight query groups. Article attribution is embedded in the form and the generated form remains in the local results directory.
 
+For subsequent batches from that same pool, keep the seed and `--query-groups` fixed and specify `--batch-number 2`, `--batch-number 3`, and so on with separate output files. The batches cover every query group once, including a smaller final batch. When switching to an expanded pool, use a separate batch series and retain previous judgments by candidate ID.
+
 After receiving independent judgments for the relevance pool, create a benchmark fixture:
 
 ```sh
