@@ -6,6 +6,11 @@ import json
 from pathlib import Path
 
 
+def relevance_candidate_id(query: str, document_id: str) -> str:
+    payload = json.dumps([query, document_id], ensure_ascii=False).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()[:24]
+
+
 def build_relevance_pool(fixture: dict, runs: dict, *, depth: int = 10) -> list[dict]:
     """Pool unique documents across systems and retain the known source for review."""
     if depth < 1:
@@ -33,8 +38,7 @@ def build_relevance_pool(fixture: dict, runs: dict, *, depth: int = 10) -> list[
             if doc_id not in documents:
                 raise ValueError(f"Unknown document ID: {doc_id}")
             doc = documents[doc_id]
-            payload = json.dumps([query["query"], doc_id], ensure_ascii=False).encode("utf-8")
-            candidate_id = hashlib.sha256(payload).hexdigest()[:24]
+            candidate_id = relevance_candidate_id(query["query"], doc_id)
             candidates[candidate_id] = {
                 "candidate_id": candidate_id,
                 "query": query["query"],

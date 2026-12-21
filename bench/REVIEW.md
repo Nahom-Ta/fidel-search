@@ -40,6 +40,15 @@ python -X utf8 -m bench.relevance_pool bench/results/amwiki-expanded-controls.js
 
 This deduplicates query-document pairs, pools the top ten hits across conditions, includes the known source article, retains attribution and orders candidates by stable ID. Reviewers see only each query, document text and its provenance. Grade these rows independently using `bench.reviews` and retain unresolved rows for further review.
 
+After receiving independent judgments for the relevance pool, create a benchmark fixture:
+
+```sh
+python -X utf8 -m bench.judged_fixture bench/results/amwiki-expanded-controls.json bench/results/relevance-review.jsonl bench/results/relevance-judgments.jsonl --output bench/results/judged-relevance.json
+python -X utf8 -m fidel_search.benchmark --fixture bench/results/judged-relevance.json
+```
+
+The exporter requires matching grades from two reviewers for every pair in an exported query's pool, rejects stale document text and mismatched candidate IDs, and reports unresolved queries. It exports all-zero cases as explicit grades so outcomes remain visible. Shared query text across source articles is counted once, and connected source groups use one statistical group. Metrics on this fixture describe the judged pool, with unjudged documents receiving zero gain under the existing metric convention.
+
 Two fluent reviewers independently grade a candidate against its intended document: 0 = irrelevant, 1 = partially relevant, 2 = relevant. Each records one JSON object per line with `candidate_id`, `reviewer_id` (an agreed pseudonym) and integer `grade`. Do not inspect the second reviewer's decisions before submitting the first set. Avoid recording personal information.
 
 Use the agreement tool to check coverage, Cohen's kappa and disagreements:
