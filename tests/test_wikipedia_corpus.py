@@ -39,3 +39,9 @@ class WikipediaCorpusTests(unittest.TestCase):
         self.assertEqual(fixture["review_status"], "unjudged source occurrence diagnostic")
         self.assertEqual(len(fixture["queries"]), 2)
         self.assertTrue(all(item["relevant"] == ["doc"] for item in fixture["queries"]))
+
+    def test_original_controls_are_deduplicated(self):
+        pool = {"documents": [{"id": "doc", "text": "ጸሐፊ ጸሐፊ"}], "queries": []}
+        fixture = build_probe_fixture(pool, with_originals=True)
+        controls = [item for item in fixture["queries"] if item["kind"] == "original-source-probe"]
+        self.assertEqual(controls, [{"query": "ጸሐፊ", "source_id": "doc", "kind": "original-source-probe", "relevant": ["doc"]}])

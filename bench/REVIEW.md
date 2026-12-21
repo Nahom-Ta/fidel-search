@@ -30,6 +30,8 @@ python -X utf8 -m bench.engine_smoke meili --fixture bench/results/amwiki-source
 
 The source probe uses known article occurrences as mechanical targets. The results measure source retrieval and rank. Human judgments of spelling equivalence and the relevance of other retrieved articles remain necessary for a relevance benchmark.
 
+For a larger control experiment, retrieve ten paragraphs per pinned revision and pass `--with-originals` to `bench.source_probe`. This includes every distinct original word once per article alongside its generated variants. To examine three-letter changes, use `--changes 3`. An empty candidate pool produces a clear error. Compare source ranks and returned result counts for original queries as well as variants.
+
 Two fluent reviewers independently grade a candidate against its intended document: 0 = irrelevant, 1 = partially relevant, 2 = relevant. Each records one JSON object per line with `candidate_id`, `reviewer_id` (an agreed pseudonym) and integer `grade`. Do not inspect the second reviewer's decisions before submitting the first set. Avoid recording personal information.
 
 Use the agreement tool to check coverage, Cohen's kappa and disagreements:

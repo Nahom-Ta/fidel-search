@@ -105,3 +105,16 @@ The Wikimedia importer retrieved five Amharic Wikipedia articles at pinned revis
 | Meilisearch v1.15.2, default typo tolerance | 6/21 | 21/21 | 4/21 | 17/21 |
 
 This diagnostic measures retrieval of the known source article for generated variants. It leaves semantic equivalence and the relevance of other articles unjudged. The results motivate the next native review round and broader independent relevance collection. They do not establish a population-level improvement. The [review protocol](../bench/REVIEW.md) includes reproducible commands.
+
+## Expanded source probes with original-spelling controls
+
+Retrieved up to ten paragraphs from the same five pinned revisions (12,098 characters). The generated pool contains 79 two-letter variants and 47 distinct original-word controls, plus two three-letter variants and one original-word control in a separate fixture. All results below use the real Meilisearch default configuration and the existing provisional rules.
+
+| Query set | Raw source found | Folded source found | Raw source first | Folded source first |
+|---|---:|---:|---:|---:|
+| Two substitutions (79) | 26 | 79 | 17 | 60 |
+| Original controls (47) | 47 | 47 | 37 | 37 |
+| Three substitutions (2) | 0 | 2 | 0 | 2 |
+| Original control for three substitutions (1) | 1 | 1 | 1 | 1 |
+
+For all 47 original controls, individual source ranks were identical. Five controls changed their returned result lists, with 129 total returned hits before normalization and 134 afterward. Those other hits need relevance judgments to determine precision. SQLite likewise retrieved 0/79 raw variants and 79/79 normalized variants, with 47/47 original controls retrieved in either mode. Only five article groups contribute to this constructed source diagnostic. The three-substitution set is especially small and should be expanded before drawing conclusions. All 35 Python tests pass.
