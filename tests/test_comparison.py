@@ -20,6 +20,13 @@ class GradedMetricTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             score(["a"], {"a": True})
 
+    def test_judgment_coverage_distinguishes_zero_grade_and_unknown(self):
+        result = score(["positive", "negative", "unknown", "positive"], {"positive": 2, "negative": 0})
+        self.assertEqual(result["returned_count_at_10"], 3)
+        self.assertEqual(result["unjudged_count_at_10"], 1)
+        self.assertAlmostEqual(result["judged_fraction_at_10"], 2 / 3)
+        self.assertEqual(score([], {})["judged_fraction_at_10"], 0)
+
     def test_fixture_rejects_unrecognized_document(self):
         fixture = {"documents": [{"id": "a", "text": "text"}], "queries": [{"query": "text", "kind": "exact", "grades": {"missing": 2}}]}
         with self.assertRaises(ValueError):

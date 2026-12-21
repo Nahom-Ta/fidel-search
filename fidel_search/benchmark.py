@@ -17,6 +17,7 @@ def score(found: list[str], relevant: set[str] | dict[str, int]) -> dict[str, fl
     positive = {doc for doc, grade in grades.items() if grade > 0}
     unique = list(dict.fromkeys(found))
     top_ten = unique[:10]
+    judged = sum(doc in grades for doc in top_ten)
     dcg = sum((2 ** grades.get(doc, 0) - 1) / math.log2(rank + 2) for rank, doc in enumerate(top_ten))
     ideal = sum((2 ** grade - 1) / math.log2(rank + 2) for rank, grade in enumerate(sorted(grades.values(), reverse=True)[:10]))
     return {
@@ -24,6 +25,9 @@ def score(found: list[str], relevant: set[str] | dict[str, int]) -> dict[str, fl
         "precision_at_10": len(positive.intersection(top_ten)) / 10,
         "mrr_at_10": next((1 / (rank + 1) for rank, doc in enumerate(top_ten) if doc in positive), 0.0),
         "ndcg_at_10": dcg / ideal if ideal else 0.0,
+        "returned_count_at_10": len(top_ten),
+        "unjudged_count_at_10": len(top_ten) - judged,
+        "judged_fraction_at_10": judged / len(top_ten) if top_ten else 0.0,
     }
 
 

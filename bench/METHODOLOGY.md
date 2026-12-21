@@ -4,6 +4,8 @@ Each fixture contains `documents` with unique string IDs and text, and `queries`
 
 The lexical runner reports Recall@100, Precision@10, MRR@10 and nDCG@10. Recall, precision and MRR treat grades above zero as relevant. nDCG uses exponential gains `2^grade - 1` and logarithmic rank discount. Duplicated result IDs count only once. Unjudged documents receive zero gain under this evaluation convention. Queries with no positive judgments receive zero on all four metrics; report and inspect their count in any real dataset before drawing conclusions.
 
+The runner additionally reports the number of returned hits, the number lacking explicit judgments and the fraction with explicit judgments among the first ten returned hits. A grade of zero counts as judged. Empty results have a zero judged fraction. Binary source diagnostics have an explicit label only for their known source and the coverage metrics reflect this limited labeling. Review these counts alongside pooled relevance scores, especially when evaluating a system that was absent from the original pool.
+
 The comparison tool computes mean paired deltas within each source group, then weights those group means equally. It resamples independent groups with replacement for a percentile 95% bootstrap interval and uses a two-sided paired sign-flip test. Up to 16 independent groups use exact enumeration; larger comparisons use seeded Monte Carlo sampling. A held-out set and sufficient independent source groups are necessary to draw meaningful conclusions about real-world improvements.
 
 Run the synthetic example:
