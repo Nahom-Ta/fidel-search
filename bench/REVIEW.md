@@ -32,6 +32,8 @@ The source probe uses known article occurrences as mechanical targets. The resul
 
 For a larger control experiment, retrieve ten paragraphs per pinned revision and pass `--with-originals` to `bench.source_probe`. This includes every distinct original word once per article alongside its generated variants. To examine three-letter changes, use `--changes 3`. An empty candidate pool produces a clear error. Compare source ranks and returned result counts for original queries as well as variants.
 
+With the disposable PostgreSQL service running, use `python -X utf8 -m bench.engine_smoke postgres --postgres-rank --fixture bench/results/amwiki-expanded-controls.json` for a native ranking comparison. The flag uses PostgreSQL 15's [cover-density ranking](https://www.postgresql.org/docs/15/textsearch-controls.html) with stable ID tie-breaking.
+
 Create an ungraded relevance pool from a saved Meilisearch result JSON and the corresponding fixture:
 
 ```sh

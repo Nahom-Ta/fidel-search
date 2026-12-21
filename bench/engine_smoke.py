@@ -64,17 +64,25 @@ def evaluate_opensearch(base, fixture, folded):
         request(base, "DELETE", f"/{index}")
 
 
-def evaluate_postgres(fixture, folded):
+def evaluate_postgres(fixture, folded, *, ranked=False):
     transform = normalize if folded else lambda text: text
     def literal(value):
         return "'" + value.replace("'", "''") + "'"
 
-    statements = ["CREATE TEMP TABLE docs (id text, text text);"]
+    statements = ["SET standard_conforming_strings = on;", "CREATE TEMP TABLE docs (id text, text text);"]
     for doc in fixture["documents"]:
         statements.append(f"INSERT INTO docs VALUES ({literal(doc['id'])}, {literal(transform(doc['text']))});")
     for query in fixture["queries"]:
         value = literal(transform(query["query"]))
-        statements.append(f"SELECT COALESCE(json_agg(id ORDER BY id), '[]'::json) FROM docs WHERE to_tsvector('simple', text) @@ plainto_tsquery('simple', {value});")
+        query = f"plainto_tsquery('simple', {value})"
+        if ranked:
+            statements.append(
+                "SELECT COALESCE(json_agg(id ORDER BY rank DESC, id), '[]'::json) FROM ("
+                f"SELECT id, ts_rank_cd(to_tsvector('simple', text), {query}) AS rank FROM docs "
+                f"WHERE to_tsvector('simple', text) @@ {query} ORDER BY rank DESC, id LIMIT 100) ranked_docs;"
+            )
+        else:
+            statements.append(f"SELECT COALESCE(json_agg(id ORDER BY id), '[]'::json) FROM docs WHERE to_tsvector('simple', text) @@ {query};")
     compose = str(Path(__file__).with_name("compose.yml"))
     process = subprocess.run(["docker", "compose", "-f", compose, "exec", "-T", "postgres", "psql", "-U", "postgres", "-d", "fidel_lab", "-X", "-qAt", "-v", "ON_ERROR_STOP=1"],
                              input="\n".join(statements), encoding="utf-8", capture_output=True, check=True)
@@ -91,12 +99,15 @@ def main():
     parser.add_argument("engine", choices=("meili", "opensearch", "postgres"))
     parser.add_argument("--fixture", type=Path, default=Path(__file__).with_name("smoke.json"))
     parser.add_argument("--disable-typo-tolerance", action="store_true", help="Disable Meilisearch's generic typo tolerance for both conditions")
+    parser.add_argument("--postgres-rank", action="store_true", help="Rank PostgreSQL matches using its native cover-density ranking")
     args = parser.parse_args()
     fixture = validate_fixture(json.loads(args.fixture.read_text(encoding="utf-8")))
     if args.disable_typo_tolerance and args.engine != "meili":
         parser.error("--disable-typo-tolerance requires meili")
+    if args.postgres_rank and args.engine != "postgres":
+        parser.error("--postgres-rank requires postgres")
     if args.engine == "postgres":
-        results = {mode: list(evaluate_postgres(fixture, folded)) for mode, folded in (("raw", False), ("folded", True))}
+        results = {mode: list(evaluate_postgres(fixture, folded, ranked=args.postgres_rank)) for mode, folded in (("raw", False), ("folded", True))}
     elif args.engine == "meili":
         results = {mode: list(evaluate_meili("http://127.0.0.1:17700", fixture, folded, typo_tolerance=not args.disable_typo_tolerance)) for mode, folded in (("raw", False), ("folded", True))}
     else:
