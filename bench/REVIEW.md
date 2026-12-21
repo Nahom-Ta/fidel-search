@@ -42,6 +42,14 @@ python -X utf8 -m bench.relevance_pool bench/results/amwiki-expanded-controls.js
 
 This deduplicates query-document pairs, pools the top ten hits across conditions, includes the known source article, retains attribution and orders candidates by stable ID. Reviewers see only each query, document text and its provenance. Grade these rows independently using `bench.reviews` and retain unresolved rows for further review.
 
+For a manageable offline review session, generate a deterministic sample of complete query groups:
+
+```sh
+python -X utf8 -m bench.review_form bench/results/relevance-review.jsonl --query-groups 8 --output bench/results/review-batch-01.html
+```
+
+Open the HTML file locally in a browser. Each reviewer enters their own pseudonym, reads the query and article excerpt, selects a relevance grade and exports a JSONL file. The page keeps local drafts scoped to the reviewer and batch where browser storage is available. Use the same batch for both independent reviewers, and combine their exported JSONL records into the judgments file for the fixture exporter. The first sample contains 23 pairs across eight query groups. Article attribution is embedded in the form and the generated form remains in the local results directory.
+
 After receiving independent judgments for the relevance pool, create a benchmark fixture:
 
 ```sh

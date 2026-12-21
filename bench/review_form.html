@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fidel Search · Relevance review</title>
+  <style>
+    :root { color-scheme: light; font-family: Inter, system-ui, sans-serif; background: #f4f5f2; color: #25382e; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 920px; margin: 0 auto; padding: 40px 20px 80px; }
+    h1 { margin: 0 0 8px; font-size: 2rem; letter-spacing: -.04em; }
+    p { line-height: 1.55; }
+    .intro { color: #58675e; margin: 0 0 26px; }
+    .toolbar, .footer { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .toolbar { justify-content: space-between; margin-bottom: 20px; }
+    label { font-size: .9rem; font-weight: 650; }
+    input, button { font: inherit; padding: 10px 14px; border: 1px solid #adb9b1; border-radius: 9px; background: white; color: #25382e; }
+    input { min-width: 180px; }
+    button { cursor: pointer; font-weight: 650; }
+    button:disabled { opacity: .45; cursor: default; }
+    button:focus-visible, input:focus-visible { outline: 3px solid #df9c53; outline-offset: 2px; }
+    progress { width: 100%; height: 9px; accent-color: #426b50; margin-bottom: 18px; }
+    article { background: #fff; padding: 30px; border: 1px solid #dce2dd; border-radius: 15px; box-shadow: 0 6px 20px #273e2910; }
+    .eyebrow { color: #69766e; font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; margin: 0 0 8px; }
+    .ethiopic { font-family: "Noto Sans Ethiopic", Nyala, "Segoe UI", sans-serif; }
+    #query { margin: 0 0 24px; font-size: 2.25rem; line-height: 1.5; color: #315841; }
+    #document { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1.15rem; line-height: 1.95; padding: 18px; background: #f5f7f3; border-radius: 10px; max-height: 45vh; overflow: auto; }
+    #source { overflow-wrap: anywhere; font-size: .78rem; color: #67736a; }
+    .grades { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 20px 0; }
+    .grade { text-align: left; min-height: 70px; }
+    .grade small { display: block; margin-top: 4px; font-weight: 400; color: #58675e; }
+    .grade[aria-pressed="true"] { background: #d8e8d9; border: 2px solid #426b50; }
+    .primary { background: #315841; color: white; border-color: #315841; }
+    .footer { margin-top: 18px; justify-content: space-between; }
+    #status { color: #58675e; font-size: .88rem; }
+    @media (max-width: 600px) { main { padding: 24px 12px; } article { padding: 18px; } .grades { grid-template-columns: 1fr; } #document { max-height: 55vh; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Fidel Search relevance review</h1>
+  <p class="intro">Read each Amharic query and article. Grade how well the article answers the query using your own understanding. Work independently, then export your judgments.</p>
+  <div class="toolbar">
+    <label for="reviewer">Reviewer pseudonym <input id="reviewer" autocomplete="off" placeholder="reviewer-01" maxlength="80"></label>
+    <strong id="count" aria-live="polite"></strong>
+  </div>
+  <progress id="progress" aria-label="Review completion"></progress>
+  <article>
+    <p class="eyebrow" id="position"></p>
+    <h2 id="query" class="ethiopic" lang="am"></h2>
+    <p class="eyebrow">Article excerpt</p>
+    <div id="document" class="ethiopic" lang="am" tabindex="0"></div>
+    <p id="source"></p>
+    <div class="grades" role="group" aria-label="Relevance grade">
+      <button class="grade" data-grade="0" aria-pressed="false">0 · Irrelevant<small>Does not address the query</small></button>
+      <button class="grade" data-grade="1" aria-pressed="false">1 · Partly relevant<small>Related but limited or ambiguous</small></button>
+      <button class="grade" data-grade="2" aria-pressed="false">2 · Relevant<small>Directly addresses the query</small></button>
+    </div>
+    <div class="footer"><button id="previous">Previous</button><button id="next">Next</button><button class="primary" id="export">Export judgments</button></div>
+  </article>
+  <p id="status" role="status"></p>
+</main>
+<script type="application/json" id="candidates">__CANDIDATES_JSON__</script>
+<script>
+  "use strict";
+  const candidates = JSON.parse(document.getElementById("candidates").textContent);
+  const batch = "__BATCH_ID__";
+  const byId = id => document.getElementById(id);
+  const reviewer = byId("reviewer");
+  const buttons = [...document.querySelectorAll("[data-grade]")];
+  let position = 0;
+  let grades = {};
+  function key() { return "fidel-review:" + batch + ":" + reviewer.value.trim(); }
+  function save() {
+    if (!reviewer.value.trim()) return;
+    try { localStorage.setItem(key(), JSON.stringify(grades)); } catch (_) {}
+  }
+  function load() {
+    grades = {};
+    if (reviewer.value.trim()) {
+      try {
+        const stored = JSON.parse(localStorage.getItem(key()) || "{}");
+        for (const row of candidates) if ([0, 1, 2].includes(stored[row.candidate_id])) grades[row.candidate_id] = stored[row.candidate_id];
+      } catch (_) {}
+    }
+    position = 0;
+    render();
+  }
+  function render() {
+    const row = candidates[position];
+    const completed = candidates.filter(item => Object.hasOwn(grades, item.candidate_id)).length;
+    byId("position").textContent = `Pair ${position + 1} of ${candidates.length}`;
+    byId("query").textContent = row.query;
+    byId("document").textContent = row.document_text;
+    byId("document").scrollTop = 0;
+    const provenance = row.document_provenance || {};
+    byId("source").textContent = [provenance.title, provenance.source_url, provenance.license, provenance.license_url, provenance.attribution, provenance.modifications].filter(Boolean).join(" · ");
+    byId("count").textContent = `${completed} / ${candidates.length} graded`;
+    byId("progress").max = candidates.length;
+    byId("progress").value = completed;
+    byId("previous").disabled = position === 0;
+    byId("next").disabled = position === candidates.length - 1;
+    byId("export").disabled = !completed || !reviewer.value.trim();
+    buttons.forEach(button => {
+      button.disabled = !reviewer.value.trim();
+      button.setAttribute("aria-pressed", String(grades[row.candidate_id] === Number(button.dataset.grade)));
+    });
+    byId("status").textContent = reviewer.value.trim() ? (completed === candidates.length ? "Review finished. Export your judgments." : "Export at any time to save your completed judgments.") : "Enter your reviewer pseudonym to begin.";
+  }
+  reviewer.addEventListener("change", load);
+  reviewer.addEventListener("input", load);
+  buttons.forEach(button => button.addEventListener("click", () => {
+    if (!reviewer.value.trim()) return;
+    grades[candidates[position].candidate_id] = Number(button.dataset.grade);
+    save(); render();
+  }));
+  byId("previous").addEventListener("click", () => { if (position > 0) position--; render(); });
+  byId("next").addEventListener("click", () => { if (position < candidates.length - 1) position++; render(); });
+  byId("export").addEventListener("click", () => {
+    const rows = candidates.filter(row => Object.hasOwn(grades, row.candidate_id)).map(row => JSON.stringify({candidate_id: row.candidate_id, reviewer_id: reviewer.value.trim(), grade: grades[row.candidate_id]}));
+    const url = URL.createObjectURL(new Blob([rows.join("\n") + "\n"], {type: "application/x-ndjson"}));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "fidel-judgments-" + batch + ".jsonl";
+    document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  render();
+</script>
+</body>
+</html>

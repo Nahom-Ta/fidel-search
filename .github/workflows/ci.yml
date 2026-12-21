@@ -20,6 +20,8 @@ jobs:
       - run: cargo +1.86.0 clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo +1.86.0 test --workspace --locked
       - run: python -m unittest discover -s tests -v
+      - if: runner.os == 'Linux'
+        run: node tests/test_review_form.js
       - run: python -X utf8 -m fidel_search.benchmark
       - if: runner.os == 'Linux'
         run: python -m pip wheel --no-deps --wheel-dir bench/results/wheels .
