@@ -190,3 +190,7 @@ One original control source fell in rank after normalization and the other 57 so
 ### Offline benchmark scoring performance
 
 The character n-gram runner now precomputes BM25 weights in inverted posting lists. All 18 runs on the two article collections (three gram lengths and three ranking modes per collection) produced identical result lists and metric records to the previous implementation. An artificial throughput check repeated the eleven supplemental documents under distinct IDs to reach 1,100 documents and repeated the 150 queries ten times. Folded trigram exact-first evaluation took 10.34 seconds before the change and 7.87 seconds afterward, including index construction and metric computation on the same machine. The repeated corpus is a timing workload. All 1,500 query results matched exactly and all 48 Python tests passed.
+
+### Persistent index reference validation
+
+The persistent SQLite index was populated, closed, reopened and queried on both article collections. The search API returned the same ranked document IDs as the in-memory exact-first reference implementation for all 276 query instances. The initial and supplemental fixtures retrieved all 171 generated variant sources, with 134 at first rank. All 105 original control sources were retrieved, with 86 at first rank. The reproducible persistent-index check also compares every returned document against its original text. Independent relevance grades remain pending.

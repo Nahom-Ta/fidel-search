@@ -66,6 +66,15 @@ Pass `--exact-first` to include a third condition in each n-gram report. It prio
 
 With Meilisearch v1.15.2 running on the benchmark loopback port, run `python -X utf8 -m bench.engine_smoke meili --fixture bench/results/amwiki-supplemental-controls.json` and save its JSON result. Include it with the three supplemental n-gram reports to reproduce the 1,260-pair review pool.
 
+Check the actual persistent offline search index against the in-memory reference runner after closing and reopening its database:
+
+```sh
+python -X utf8 -m bench.index_smoke bench/results/amwiki-expanded-controls.json --output bench/results/amwiki-expanded-persistent.json
+python -X utf8 -m bench.index_smoke bench/results/amwiki-supplemental-controls.json --output bench/results/amwiki-supplemental-persistent.json
+```
+
+These commands verify ranked result IDs and original document text, and emit the same query-record format as the engine benchmark for pooling.
+
 For a manageable offline review session, generate a deterministic sample of complete query groups:
 
 ```sh
