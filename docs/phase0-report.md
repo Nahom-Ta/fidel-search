@@ -175,3 +175,14 @@ The optional exact-first condition ranks folded BM25 hits containing the whole o
 | Supplemental 58 | 3 / 4 | 48 | 49 | 1 | 0 |
 
 All 171 generated variant source ranks were identical to folded-only ranking at each tested length. All 105 original control sources were retrieved. The existing review pools cover every top-ten query-document pair from the new condition. Exact-first therefore recovers the observed aggregate original-control first-rank losses on these exploratory fixtures. Human relevance judgments remain necessary to evaluate whether prioritization improves actual search results. All 48 Python tests pass.
+
+### Supplemental Meilisearch comparison
+
+The verified Meilisearch v1.15.2 Windows binary was run with default typo tolerance on the eleven supplemental article revisions, using disposable indexes and a loopback listener. The source diagnostic reproduced the improvement observed in the original five-article experiment.
+
+| Query set | Raw source found | Folded source found | Raw source first | Folded source first | Raw hits | Folded hits |
+|---|---:|---:|---:|---:|---:|---:|
+| Two substitutions (92) | 56 | 92 | 35 | 73 | 209 | 449 |
+| Original controls (58) | 58 | 58 | 49 | 48 | 230 | 264 |
+
+One original control source fell in rank after normalization and the other 57 source ranks were identical. Pooling the Meilisearch top-ten results with the six supplemental n-gram conditions adds three candidate pairs for a total of 1,260. These remain local, awaiting independent relevance judgments. The Meilisearch process was stopped after the run.

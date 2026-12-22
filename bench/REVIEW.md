@@ -64,6 +64,8 @@ Run `bench.ngram` for lengths 2, 3 and 4 on the supplemental controls fixture an
 
 Pass `--exact-first` to include a third condition in each n-gram report. It prioritizes complete original-spelling token phrases among the folded BM25 hits. Compare this condition with folded-only and raw ranking for the original controls and generated variants.
 
+With Meilisearch v1.15.2 running on the benchmark loopback port, run `python -X utf8 -m bench.engine_smoke meili --fixture bench/results/amwiki-supplemental-controls.json` and save its JSON result. Include it with the three supplemental n-gram reports to reproduce the 1,260-pair review pool.
+
 For a manageable offline review session, generate a deterministic sample of complete query groups:
 
 ```sh
