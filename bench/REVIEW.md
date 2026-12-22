@@ -51,6 +51,8 @@ python -X utf8 -m bench.relevance_pool bench/results/amwiki-expanded-controls.js
 
 The expanded pool contains 386 pairs across the same 97 queries. Existing candidate IDs and content are preserved. Keep previously issued review batches available so reviewers can finish them, then collect judgments on any additional pairs before exporting complete query groups from the expanded pool.
 
+For the n-gram sensitivity comparison, rerun with `--length 2` and `--length 4` and separate output paths. Include both results alongside the trigram and Meilisearch results in the pooling command. This yields 480 pairs across the same 97 queries on the five-article fixture. Review the additional candidates before comparing judged metrics across all lengths.
+
 For a manageable offline review session, generate a deterministic sample of complete query groups:
 
 ```sh

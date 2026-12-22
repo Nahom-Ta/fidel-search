@@ -138,3 +138,15 @@ The review-form generator creates a self-contained HTML page for a deterministic
 An offline character-trigram BM25 baseline uses word-boundary markers, Unicode case folding, stable document-ID tie-breaking and conventional BM25 parameters (k1 = 1.2, b = 0.75). On the same five-article expanded source fixture, raw trigram retrieval found 23 of 79 two-letter variants, with 15 sources at first rank. The normalized condition retrieved 79 of 79, including 60 first-ranked sources. Both conditions retrieved all 47 original controls, with 37 sources first and identical individual source ranks. Other returned results increased from 158 to 167 across those controls and require relevance review.
 
 Pooling both trigram conditions with the Meilisearch results expands the local review collection from 256 to 386 pairs across 97 query strings. All existing candidate IDs and contents were verified against the expanded pool. The first review batch remains usable. These measurements are source-occurrence probes, and the expanded candidate set remains unjudged. Reproduction commands are in the [review protocol](../bench/REVIEW.md). All 46 Python tests pass.
+
+### Sensitivity to character n-gram length
+
+On the same 79 generated two-letter variants, changing the gram length substantially affects the raw baseline. The raw bigram condition already retrieves every known source, with first-rank improvements after folding. Returned hits count all documents across the 79 queries (395 maximum across five articles).
+
+| Gram length | Raw source found | Folded source found | Raw source first | Folded source first | Raw hits | Folded hits |
+|---:|---:|---:|---:|---:|---:|---:|
+| 2 | 79 | 79 | 32 | 58 | 382 | 392 |
+| 3 | 23 | 79 | 15 | 60 | 80 | 284 |
+| 4 | 10 | 79 | 10 | 60 | 20 | 166 |
+
+All six conditions retrieve every original control. Raw and folded bigrams each rank 36 of 47 control sources first, while trigrams and four-character grams each rank 37 first. Near-exhaustive raw bigram matching establishes a stronger source-recall baseline. Human relevance grades are needed to compare precision and ranking across these settings. The union of all six n-gram runs and the Meilisearch conditions contains 480 candidate pairs across 97 queries, with all 386 previous candidate records preserved exactly. These results come from five articles and use the same exploratory queries for each gram length. A held-out judged dataset is necessary before selecting a preferred configuration.
