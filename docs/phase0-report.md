@@ -150,3 +150,15 @@ On the same 79 generated two-letter variants, changing the gram length substanti
 | 4 | 10 | 79 | 10 | 60 | 20 | 166 |
 
 All six conditions retrieve every original control. Raw and folded bigrams each rank 36 of 47 control sources first, while trigrams and four-character grams each rank 37 first. Near-exhaustive raw bigram matching establishes a stronger source-recall baseline. Human relevance grades are needed to compare precision and ranking across these settings. The union of all six n-gram runs and the Meilisearch conditions contains 480 candidate pairs across 97 queries, with all 386 previous candidate records preserved exactly. These results come from five articles and use the same exploratory queries for each gram length. A held-out judged dataset is necessary before selecting a preferred configuration.
+
+### Supplemental article source probes
+
+Eleven additional Amharic Wikipedia article revisions (11,755 extracted characters) were fetched with attribution and CC BY-SA 4.0 metadata. The overlapping Addis Ababa article was excluded and a title without Ethiopic paragraphs was skipped. The resulting diagnostic contains 92 two-letter variants and 58 original controls across 124 distinct query strings. Each article revision is pinned in the review protocol.
+
+| Gram length | Raw variant source found | Folded variant source found | Raw variant source first | Folded variant source first | Raw control source first | Folded control source first |
+|---:|---:|---:|---:|---:|---:|---:|
+| 2 | 92 | 92 | 27 | 69 | 48 | 45 |
+| 3 | 32 | 92 | 25 | 74 | 49 | 48 |
+| 4 | 12 | 92 | 10 | 74 | 49 | 48 |
+
+Every original control source was retrieved by all six conditions, but folding reduced first-rank counts by one to three controls. Raw bigrams again retrieved all variant sources, returning 935 of a possible 1,012 hits, compared with 989 folded hits. The supplemental review pool contains 1,257 query-document pairs and remains local and unjudged. These article-disjoint source probes replicate the earlier broad pattern, while exposing a regression in aggregate original-spelling source ranking. Semantic relevance and precision still require independent human grades.

@@ -53,6 +53,15 @@ The expanded pool contains 386 pairs across the same 97 queries. Existing candid
 
 For the n-gram sensitivity comparison, rerun with `--length 2` and `--length 4` and separate output paths. Include both results alongside the trigram and Meilisearch results in the pooling command. This yields 480 pairs across the same 97 queries on the five-article fixture. Review the additional candidates before comparing judged metrics across all lengths.
 
+The supplemental, article-disjoint source diagnostic can be reproduced with the following pinned revisions and the same n-gram settings:
+
+```sh
+python -X utf8 -m bench.wikipedia_corpus --curl --paragraphs 6 --revision 384159 --revision 374683 --revision 378215 --revision 385134 --revision 367641 --revision 391486 --revision 390113 --revision 377718 --revision 391336 --revision 385564 --revision 305256 --output bench/results/amwiki-supplemental-pinned.json
+python -X utf8 -m bench.source_probe bench/results/amwiki-supplemental-pinned.json --with-originals --output bench/results/amwiki-supplemental-controls.json
+```
+
+Run `bench.ngram` for lengths 2, 3 and 4 on the supplemental controls fixture and pool all three reports. Retain the supplemental judgments as a separate collection from the initial five-article pool.
+
 For a manageable offline review session, generate a deterministic sample of complete query groups:
 
 ```sh
