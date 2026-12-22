@@ -17,3 +17,8 @@ class NgramTests(unittest.TestCase):
     def test_no_overlap_or_empty_grams_returns_no_results(self):
         fixture = {"documents": [{"id": "a", "text": "፡"}], "queries": [{"query": "hello", "kind": "exact", "relevant": ["a"]}]}
         self.assertEqual(evaluate_ngram(fixture)[0]["ids"], [])
+
+    def test_exact_first_prioritizes_whole_original_phrase(self):
+        fixture = {"documents": [{"id": "a", "text": "ሐብታሙ"}, {"id": "b", "text": "ሀብታሙ"}, {"id": "c", "text": "ሀብታሙን"}], "queries": [{"query": "ሀብታሙ", "kind": "exact", "relevant": ["b"]}]}
+        self.assertEqual(evaluate_ngram(fixture, folded=True)[0]["ids"][:2], ["a", "b"])
+        self.assertEqual(evaluate_ngram(fixture, folded=True, exact_first=True)[0]["ids"][0], "b")

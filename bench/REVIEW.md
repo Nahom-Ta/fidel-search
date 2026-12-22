@@ -62,6 +62,8 @@ python -X utf8 -m bench.source_probe bench/results/amwiki-supplemental-pinned.js
 
 Run `bench.ngram` for lengths 2, 3 and 4 on the supplemental controls fixture and pool all three reports. Retain the supplemental judgments as a separate collection from the initial five-article pool.
 
+Pass `--exact-first` to include a third condition in each n-gram report. It prioritizes complete original-spelling token phrases among the folded BM25 hits. Compare this condition with folded-only and raw ranking for the original controls and generated variants.
+
 For a manageable offline review session, generate a deterministic sample of complete query groups:
 
 ```sh

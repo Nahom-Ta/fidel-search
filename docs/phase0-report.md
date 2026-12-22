@@ -162,3 +162,16 @@ Eleven additional Amharic Wikipedia article revisions (11,755 extracted characte
 | 4 | 12 | 92 | 10 | 74 | 49 | 48 |
 
 Every original control source was retrieved by all six conditions, but folding reduced first-rank counts by one to three controls. Raw bigrams again retrieved all variant sources, returning 935 of a possible 1,012 hits, compared with 989 folded hits. The supplemental review pool contains 1,257 query-document pairs and remains local and unjudged. These article-disjoint source probes replicate the earlier broad pattern, while exposing a regression in aggregate original-spelling source ranking. Semantic relevance and precision still require independent human grades.
+
+### Exact-spelling priority in character n-gram ranking
+
+The optional exact-first condition ranks folded BM25 hits containing the whole original query phrase ahead of other hits. Phrase matching uses case-folded alphanumeric tokens with punctuation as boundaries. BM25 scores and document IDs determine ranking within each priority group.
+
+| Source controls | Gram length | Folded first rank | Exact-first first rank | Individual rank improvements | Individual rank regressions |
+|---|---:|---:|---:|---:|---:|
+| Initial 47 | 2 | 36 | 37 | 3 | 0 |
+| Initial 47 | 3 / 4 | 37 | 37 | 0 | 0 |
+| Supplemental 58 | 2 | 45 | 49 | 5 | 0 |
+| Supplemental 58 | 3 / 4 | 48 | 49 | 1 | 0 |
+
+All 171 generated variant source ranks were identical to folded-only ranking at each tested length. All 105 original control sources were retrieved. The existing review pools cover every top-ten query-document pair from the new condition. Exact-first therefore recovers the observed aggregate original-control first-rank losses on these exploratory fixtures. Human relevance judgments remain necessary to evaluate whether prioritization improves actual search results. All 48 Python tests pass.
