@@ -186,3 +186,7 @@ The verified Meilisearch v1.15.2 Windows binary was run with default typo tolera
 | Original controls (58) | 58 | 58 | 49 | 48 | 230 | 264 |
 
 One original control source fell in rank after normalization and the other 57 source ranks were identical. Pooling the Meilisearch top-ten results with the six supplemental n-gram conditions adds three candidate pairs for a total of 1,260. These remain local, awaiting independent relevance judgments. The Meilisearch process was stopped after the run.
+
+### Offline benchmark scoring performance
+
+The character n-gram runner now precomputes BM25 weights in inverted posting lists. All 18 runs on the two article collections (three gram lengths and three ranking modes per collection) produced identical result lists and metric records to the previous implementation. An artificial throughput check repeated the eleven supplemental documents under distinct IDs to reach 1,100 documents and repeated the 150 queries ten times. Folded trigram exact-first evaluation took 10.34 seconds before the change and 7.87 seconds afterward, including index construction and metric computation on the same machine. The repeated corpus is a timing workload. All 1,500 query results matched exactly and all 48 Python tests passed.

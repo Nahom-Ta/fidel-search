@@ -3,7 +3,7 @@
 import argparse
 import json
 import math
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 
 from fidel_search.benchmark import relevance, score, validate_fixture
@@ -41,26 +41,29 @@ def evaluate_ngram(fixture: dict, *, folded: bool = False, length: int = 3, exac
     lengths = {doc: sum(counts.values()) for doc, counts in documents.items()}
     average = sum(lengths.values()) / len(documents)
     frequency = Counter(gram for counts in documents.values() for gram in counts)
+    # Precompute BM25 contributions for each gram's posting list. The scoring
+    # loop then visits only documents containing the query's grams.
+    # Conventional BM25 parameters: k1=1.2 and b=0.75.
+    idf = {gram: math.log1p((len(documents) - df + 0.5) / (df + 0.5)) for gram, df in frequency.items()}
+    postings = defaultdict(list)
+    for doc, counts in documents.items():
+        if not counts:
+            continue
+        length_factor = 1.2 * (0.25 + 0.75 * lengths[doc] / average)
+        for gram, tf in counts.items():
+            weight = idf[gram] * tf * 2.2 / (tf + length_factor)
+            postings[gram].append((doc, weight))
+    del documents
     results = []
     for query in fixture["queries"]:
         terms = ngrams(transform(query["query"]), length=length)
         original_words = words(query["query"]) if exact_first else []
         phrase = " " + " ".join(original_words) + " "
-        ranked = []
-        for doc, counts in documents.items():
-            weight = 0.0
-            for term in terms:
-                tf = counts.get(term, 0)
-                if not tf:
-                    continue
-                df = frequency[term]
-                idf = math.log1p((len(documents) - df + 0.5) / (df + 0.5))
-                # Conventional BM25 parameters, k1=1.2 and b=0.75.
-                denominator = tf + 1.2 * (0.25 + 0.75 * lengths[doc] / average)
-                weight += idf * tf * 2.2 / denominator
-            if weight > 0:
-                exact = bool(original_words and phrase in original_phrases[doc])
-                ranked.append((doc, exact, weight))
+        weights = defaultdict(float)
+        for term in terms:
+            for doc, contribution in postings.get(term, ()):
+                weights[doc] += contribution
+        ranked = [(doc, bool(original_words and phrase in original_phrases[doc]), weight) for doc, weight in weights.items()]
         ids = [doc for doc, _, _ in sorted(ranked, key=lambda item: (-item[1], -item[2], item[0]))[:100]]
         results.append({"query": query["query"], "kind": query["kind"], "source_id": query.get("source_id"), "ids": ids, "metrics": score(ids, relevance(query))})
     return results
