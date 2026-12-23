@@ -194,3 +194,7 @@ The character n-gram runner now precomputes BM25 weights in inverted posting lis
 ### Persistent index reference validation
 
 The persistent SQLite index was populated, closed, reopened and queried on both article collections. The search API returned the same ranked document IDs as the in-memory exact-first reference implementation for all 276 query instances. The initial and supplemental fixtures retrieved all 171 generated variant sources, with 134 at first rank. All 105 original control sources were retrieved, with 86 at first rank. The reproducible persistent-index check also compares every returned document against its original text. Independent relevance grades remain pending.
+
+## Phase 1 core implementation
+
+The lossless segmentation API now exists in Rust and Python, covering source text, Unicode whitespace, Ethiopic word separators and Ethiopic punctuation. Shared vectors verify identical segment boundaries and complete input reconstruction. Fifty Python tests and four Rust tests pass, and Rust formatting and Clippy pass with the installed stable toolchain. This extends the core ahead of adapter development. Phase 2 still depends on the Phase 0 linguistic and relevance validation gate.

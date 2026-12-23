@@ -1,0 +1,6 @@
+input	expected
+ሰላም፡ዓለም።	text:3,separator:1,text:3,punctuation:1
+ሐ፡ ፡ሠ፣።	text:1,separator:3,text:1,punctuation:2
+hello ሐ፩ café🙂	text:5,separator:1,text:2,separator:1,text:5
+ሀ፠፨ለ	text:1,punctuation:2,text:1
+፩፻፳	text:3

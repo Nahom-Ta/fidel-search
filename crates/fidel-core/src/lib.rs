@@ -5,6 +5,8 @@ use unicode_normalization::UnicodeNormalization;
 
 mod numerals;
 pub use numerals::{normalize_numerals, parse_ethiopic_number};
+mod segmentation;
+pub use segmentation::{segment, Segment, SegmentKind};
 
 /// Selects a language-specific normalization profile.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

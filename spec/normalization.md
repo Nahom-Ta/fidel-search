@@ -14,3 +14,7 @@ These are experimental Amharic rules, pending native-language review. No Tigriny
 The numeral experiment accepts up to one hundred marker within each coefficient and a single myriad marker, covering values through 99,999,999. Unsupported, malformed, oversized or mixed numeric runs are retained. It is explicitly opt-in, and does not handle higher-order notation or written words denoting units. Extended syllables, አ/ዐ, stemming, and romanization remain disabled pending validation. Existing normalizers disagree on more aggressive transformations.
 
 The first [spelling review round](../bench/review-data/README.md) contains eight positive judgments from one fluent reviewer. The labels apply only to the displayed examples; each rule remains provisional until broader and independent review is complete.
+
+## Lossless segmentation
+
+The Rust and Python segmenters group consecutive characters into text, separators and Ethiopic punctuation. Separators include Unicode whitespace and U+1361. Ethiopic punctuation includes U+1360 through U+1368 excluding U+1361. All other code points, including Ethiopic numerals and non-Ethiopic characters, belong to text runs. Every slice retains its source spelling and combining characters. Concatenating the slices gives the original input exactly. Shared [segmentation vectors](vectors/segmentation.tsv) describe each segment type and length in Unicode code points.
