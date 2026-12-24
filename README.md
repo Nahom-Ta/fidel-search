@@ -20,9 +20,12 @@ python -m fidel_search.benchmark
 cargo test --workspace
 cargo run -p fidel-cli -- --language am "ሐብታሙ"
 cargo run -p fidel-cli -- --numerals "፳፫፻፵፭"
+cargo run -p fidel-cli -- --analyze --numerals "ሐ፡፪።"
 ```
 
 The Rust library and Python experiment share the same conformance vectors. The benchmark compares raw search, normalized search, and exact-spelling-first ranking backed by normalized matches.
+
+The Rust CLI's `--analyze` flag emits JSON containing the original text, the normalized text and lossless segments. Segment offsets are half-open UTF-8 byte ranges in the original input, allowing consumers to recover each original slice exactly. The CLI reads standard input when text arguments are omitted.
 
 To compare paired results with source-grouped uncertainty estimates:
 
