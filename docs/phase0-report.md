@@ -198,3 +198,5 @@ The persistent SQLite index was populated, closed, reopened and queried on both 
 ## Phase 1 core implementation
 
 The lossless segmentation API now exists in Rust and Python, covering source text, Unicode whitespace, Ethiopic word separators and Ethiopic punctuation. Shared vectors verify identical segment boundaries and complete input reconstruction. Fifty Python tests and four Rust tests pass, and Rust formatting and Clippy pass with the installed stable toolchain. This extends the core ahead of adapter development. Phase 2 still depends on the Phase 0 linguistic and relevance validation gate.
+
+Both implementations now run deterministic Unicode property checks on a sequence of all 1,112,064 Unicode scalar values and 512 generated mixed-script sequences. The checks cover complete segmentation reconstruction, nonempty segments and distinct adjacent segment types, normalization idempotence in both language profiles, NFC behavior outside the Ethiopic block, and numeral normalization idempotence. All 52 Python tests and six Rust tests pass. Continuous fuzzing and linguistic review remain outstanding.
