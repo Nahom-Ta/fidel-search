@@ -75,6 +75,8 @@ python -X utf8 -m bench.index_smoke bench/results/amwiki-supplemental-controls.j
 
 These commands verify ranked result IDs and original document text, and emit the same query-record format as the engine benchmark for pooling.
 
+Pass `--timings bench/results/index-timings.json` to record database size, initial index build time, median query latency and nearest-rank p95 query latency in a separate report. The timed interval covers the persistent search API with a 100-result limit, including query normalization and result construction.
+
 With an optimized native Python wheel installed, compare the Rust extension against the standalone Python implementation on the article fixtures:
 
 ```sh
