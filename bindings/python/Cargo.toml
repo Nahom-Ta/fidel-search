@@ -1,0 +1,14 @@
+[package]
+name = "fidel-search-native"
+version = "0.1.0-dev.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+name = "fidel_search_native"
+crate-type = ["cdylib"]
+
+[dependencies]
+fidel-core = { path = "../../crates/fidel-core" }
+pyo3 = { version = "=0.24.0", features = ["extension-module", "abi3-py311"] }

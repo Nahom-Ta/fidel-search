@@ -1,0 +1,13 @@
+[build-system]
+requires = ["maturin>=1.8,<2"]
+build-backend = "maturin"
+
+[project]
+name = "fidel-search-native"
+version = "0.1.0.dev0"
+description = "Native Rust Ethiopic normalization and segmentation for Python"
+requires-python = ">=3.11"
+license = {text = "MIT OR Apache-2.0"}
+
+[tool.maturin]
+module-name = "fidel_search_native"
