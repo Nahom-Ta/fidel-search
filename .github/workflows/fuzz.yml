@@ -1,0 +1,32 @@
+name: Fuzz core text operations
+on:
+  push:
+    paths:
+      - 'crates/fidel-core/**'
+      - 'fuzz/**'
+      - '.github/workflows/fuzz.yml'
+  pull_request:
+    paths:
+      - 'crates/fidel-core/**'
+      - 'fuzz/**'
+      - '.github/workflows/fuzz.yml'
+  schedule:
+    - cron: '23 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: rustup toolchain install nightly --profile minimal
+      - run: cargo +nightly install cargo-fuzz --version 0.13.2 --locked
+      - name: Run libFuzzer
+        env:
+          FUZZ_SECONDS: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '3600' || '60' }}
+        run: |
+          mkdir -p fuzz/corpus/text_operations
+          cp fuzz/seeds/text_operations/* fuzz/corpus/text_operations/
+          cargo +nightly fuzz run text_operations -- -max_total_time="$FUZZ_SECONDS" -max_len=16384
