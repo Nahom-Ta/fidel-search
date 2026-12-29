@@ -75,6 +75,14 @@ python -X utf8 -m bench.index_smoke bench/results/amwiki-supplemental-controls.j
 
 These commands verify ranked result IDs and original document text, and emit the same query-record format as the engine benchmark for pooling.
 
+With an optimized native Python wheel installed, compare the Rust extension against the standalone Python implementation on the article fixtures:
+
+```sh
+python -X utf8 -m bench.native_parity bench/results/amwiki-expanded-controls.json bench/results/amwiki-supplemental-controls.json --repeats 100
+```
+
+The comparison first checks equality of normalization, numeral conversion and segmentation outputs, then reports median timings for five runs of each operation.
+
 For a manageable offline review session, generate a deterministic sample of complete query groups:
 
 ```sh
