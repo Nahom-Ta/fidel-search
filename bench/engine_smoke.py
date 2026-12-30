@@ -10,6 +10,15 @@ from uuid import uuid4
 
 from fidel_search.benchmark import score, relevance, validate_fixture
 from fidel_search.normalization import normalize
+from fidel_search.numerals import normalize_numerals
+
+
+def folding_transform(folded, numerals=False):
+    if not folded:
+        return lambda text: text
+    if numerals:
+        return lambda text: normalize_numerals(normalize(text))
+    return normalize
 
 
 def request(base: str, method: str, path: str, payload=None):
@@ -30,9 +39,9 @@ def wait_task(base: str, task: dict) -> None:
     raise TimeoutError("Meilisearch task did not finish")
 
 
-def evaluate_meili(base, fixture, folded, *, typo_tolerance=True):
+def evaluate_meili(base, fixture, folded, *, typo_tolerance=True, numerals=False):
     index = "fidel_" + uuid4().hex
-    transform = normalize if folded else lambda text: text
+    transform = folding_transform(folded, numerals)
     wait_task(base, request(base, "POST", "/indexes", {"uid": index, "primaryKey": "id"}))
     try:
         docs = [{"id": doc["id"], "text": transform(doc["text"])} for doc in fixture["documents"]]
@@ -48,9 +57,9 @@ def evaluate_meili(base, fixture, folded, *, typo_tolerance=True):
         wait_task(base, request(base, "DELETE", f"/indexes/{index}"))
 
 
-def evaluate_opensearch(base, fixture, folded, *, analyzer="standard"):
+def evaluate_opensearch(base, fixture, folded, *, analyzer="standard", numerals=False):
     index = "fidel_" + uuid4().hex
-    transform = normalize if folded else lambda text: text
+    transform = folding_transform(folded, numerals)
     settings = {}
     if analyzer == "icu":
         settings = {"analysis": {"analyzer": {"fidel_icu": {"type": "custom", "tokenizer": "icu_tokenizer", "filter": ["icu_folding"]}}}}
@@ -68,8 +77,8 @@ def evaluate_opensearch(base, fixture, folded, *, analyzer="standard"):
         request(base, "DELETE", f"/{index}")
 
 
-def evaluate_postgres(fixture, folded, *, ranked=False):
-    transform = normalize if folded else lambda text: text
+def evaluate_postgres(fixture, folded, *, ranked=False, numerals=False):
+    transform = folding_transform(folded, numerals)
     def literal(value):
         return "'" + value.replace("'", "''") + "'"
 
@@ -105,6 +114,7 @@ def main():
     parser.add_argument("--disable-typo-tolerance", action="store_true", help="Disable Meilisearch's generic typo tolerance for both conditions")
     parser.add_argument("--postgres-rank", action="store_true", help="Rank PostgreSQL matches using its native cover-density ranking")
     parser.add_argument("--opensearch-analyzer", choices=("standard", "icu"), default="standard", help="Use standard analysis or ICU tokenization and folding (requires analysis-icu)")
+    parser.add_argument("--numerals", action="store_true", help="Enable Ethiopic numeral conversion in the folded condition")
     args = parser.parse_args()
     fixture = validate_fixture(json.loads(args.fixture.read_text(encoding="utf-8")))
     if args.disable_typo_tolerance and args.engine != "meili":
@@ -114,11 +124,11 @@ def main():
     if args.opensearch_analyzer != "standard" and args.engine != "opensearch":
         parser.error("--opensearch-analyzer requires opensearch")
     if args.engine == "postgres":
-        results = {mode: list(evaluate_postgres(fixture, folded, ranked=args.postgres_rank)) for mode, folded in (("raw", False), ("folded", True))}
+        results = {mode: list(evaluate_postgres(fixture, folded, ranked=args.postgres_rank, numerals=args.numerals)) for mode, folded in (("raw", False), ("folded", True))}
     elif args.engine == "meili":
-        results = {mode: list(evaluate_meili("http://127.0.0.1:17700", fixture, folded, typo_tolerance=not args.disable_typo_tolerance)) for mode, folded in (("raw", False), ("folded", True))}
+        results = {mode: list(evaluate_meili("http://127.0.0.1:17700", fixture, folded, typo_tolerance=not args.disable_typo_tolerance, numerals=args.numerals)) for mode, folded in (("raw", False), ("folded", True))}
     else:
-        results = {mode: list(evaluate_opensearch("http://127.0.0.1:19200", fixture, folded, analyzer=args.opensearch_analyzer)) for mode, folded in (("raw", False), ("folded", True))}
+        results = {mode: list(evaluate_opensearch("http://127.0.0.1:19200", fixture, folded, analyzer=args.opensearch_analyzer, numerals=args.numerals)) for mode, folded in (("raw", False), ("folded", True))}
     print(json.dumps(results, ensure_ascii=False, indent=2))
 
 

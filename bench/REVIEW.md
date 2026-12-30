@@ -66,6 +66,8 @@ Pass `--exact-first` to include a third condition in each n-gram report. It prio
 
 With Meilisearch v1.15.2 running on the benchmark loopback port, run `python -X utf8 -m bench.engine_smoke meili --fixture bench/results/amwiki-supplemental-controls.json` and save its JSON result. Include it with the three supplemental n-gram reports to reproduce the 1,260-pair review pool.
 
+For the synthetic punctuation and numeral controls, run `python -X utf8 -m bench.engine_smoke meili --fixture bench/script-probes.json --numerals`. The flag enables numeral conversion in the folded experiment. It is also supported for PostgreSQL and OpenSearch. OpenSearch's ICU analyzer comparison requires its `analysis-icu` plugin and the flag `--opensearch-analyzer icu`.
+
 Check the actual persistent offline search index against the in-memory reference runner after closing and reopening its database:
 
 ```sh

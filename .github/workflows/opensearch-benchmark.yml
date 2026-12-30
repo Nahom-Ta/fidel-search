@@ -35,6 +35,8 @@ jobs:
           python -X utf8 -m bench.engine_smoke opensearch --opensearch-analyzer icu
           python -X utf8 -m bench.engine_smoke opensearch --fixture bench/script-probes.json
           python -X utf8 -m bench.engine_smoke opensearch --opensearch-analyzer icu --fixture bench/script-probes.json
+          python -X utf8 -m bench.engine_smoke opensearch --numerals --fixture bench/script-probes.json
+          python -X utf8 -m bench.engine_smoke opensearch --opensearch-analyzer icu --numerals --fixture bench/script-probes.json
       - name: Stop disposable engine
         if: always()
         run: docker compose -f bench/compose.yml stop opensearch
