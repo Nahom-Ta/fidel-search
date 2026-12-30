@@ -1,6 +1,11 @@
 name: OpenSearch baseline
 on:
   workflow_dispatch:
+    inputs:
+      article_probes:
+        description: Fetch pinned Amharic Wikipedia revisions and run source diagnostics
+        type: boolean
+        default: false
   push:
     paths:
       - 'bench/engine_smoke.py'
@@ -37,6 +42,22 @@ jobs:
           python -X utf8 -m bench.engine_smoke opensearch --opensearch-analyzer icu --fixture bench/script-probes.json
           python -X utf8 -m bench.engine_smoke opensearch --numerals --fixture bench/script-probes.json
           python -X utf8 -m bench.engine_smoke opensearch --opensearch-analyzer icu --numerals --fixture bench/script-probes.json
+      - name: Compare PostgreSQL simple configuration
+        run: |
+          docker compose -f bench/compose.yml up -d postgres
+          for attempt in $(seq 1 30); do
+            if docker compose -f bench/compose.yml exec -T postgres pg_isready -U postgres -d fidel_lab; then break; fi
+            sleep 2
+          done
+          python -X utf8 -m bench.engine_smoke postgres --postgres-rank --fixture bench/script-probes.json
+          python -X utf8 -m bench.engine_smoke postgres --postgres-rank --numerals --fixture bench/script-probes.json
+      - name: Compare pinned Amharic article probes
+        if: github.event_name == 'workflow_dispatch' && inputs.article_probes
+        run: |
+          python -X utf8 -m bench.wikipedia_corpus --curl --paragraphs 10 --revision 396225 --revision 385640 --revision 395176 --revision 395302 --revision 359914 --output bench/results/ci-articles.json
+          python -X utf8 -m bench.source_probe bench/results/ci-articles.json --with-originals --output bench/results/ci-controls.json
+          python -X utf8 -m bench.engine_smoke opensearch --fixture bench/results/ci-controls.json --summary
+          python -X utf8 -m bench.engine_smoke opensearch --opensearch-analyzer icu --fixture bench/results/ci-controls.json --summary
       - name: Stop disposable engine
         if: always()
-        run: docker compose -f bench/compose.yml stop opensearch
+        run: docker compose -f bench/compose.yml stop opensearch postgres

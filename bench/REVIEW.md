@@ -68,6 +68,8 @@ With Meilisearch v1.15.2 running on the benchmark loopback port, run `python -X 
 
 For the synthetic punctuation and numeral controls, run `python -X utf8 -m bench.engine_smoke meili --fixture bench/script-probes.json --numerals`. The flag enables numeral conversion in the folded experiment. It is also supported for PostgreSQL and OpenSearch. OpenSearch's ICU analyzer comparison requires its `analysis-icu` plugin and the flag `--opensearch-analyzer icu`.
 
+The engine runner's `--summary` flag reports source-found counts, source-first counts and total returned hits by probe kind without including query text. The OpenSearch baseline workflow can optionally fetch the five pinned article revisions on a disposable runner and print these aggregate statistics. Article content remains in the runner's temporary workspace.
+
 Check the actual persistent offline search index against the in-memory reference runner after closing and reopening its database:
 
 ```sh

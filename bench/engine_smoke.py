@@ -4,6 +4,7 @@ import argparse
 import json
 import subprocess
 import time
+from collections import defaultdict
 from pathlib import Path
 from urllib.request import Request, urlopen
 from uuid import uuid4
@@ -19,6 +20,24 @@ def folding_transform(folded, numerals=False):
     if numerals:
         return lambda text: normalize_numerals(normalize(text))
     return normalize
+
+
+def summarize_sources(results):
+    """Aggregate occurrence probes without exposing their query or article text."""
+    summary = {}
+    for mode, rows in results.items():
+        groups = defaultdict(lambda: {"queries": 0, "source_found": 0, "source_first": 0, "returned_hits": 0})
+        for row in rows:
+            source = row.get("source_id")
+            if source is None:
+                raise ValueError("Source summary requires source IDs on every query")
+            group = groups[row["kind"]]
+            group["queries"] += 1
+            group["source_found"] += source in row["ids"]
+            group["source_first"] += row["ids"][:1] == [source]
+            group["returned_hits"] += len(row["ids"])
+        summary[mode] = dict(groups)
+    return summary
 
 
 def request(base: str, method: str, path: str, payload=None):
@@ -115,6 +134,7 @@ def main():
     parser.add_argument("--postgres-rank", action="store_true", help="Rank PostgreSQL matches using its native cover-density ranking")
     parser.add_argument("--opensearch-analyzer", choices=("standard", "icu"), default="standard", help="Use standard analysis or ICU tokenization and folding (requires analysis-icu)")
     parser.add_argument("--numerals", action="store_true", help="Enable Ethiopic numeral conversion in the folded condition")
+    parser.add_argument("--summary", action="store_true", help="Print aggregate source-occurrence counts without query text")
     args = parser.parse_args()
     fixture = validate_fixture(json.loads(args.fixture.read_text(encoding="utf-8")))
     if args.disable_typo_tolerance and args.engine != "meili":
@@ -129,7 +149,7 @@ def main():
         results = {mode: list(evaluate_meili("http://127.0.0.1:17700", fixture, folded, typo_tolerance=not args.disable_typo_tolerance, numerals=args.numerals)) for mode, folded in (("raw", False), ("folded", True))}
     else:
         results = {mode: list(evaluate_opensearch("http://127.0.0.1:19200", fixture, folded, analyzer=args.opensearch_analyzer, numerals=args.numerals)) for mode, folded in (("raw", False), ("folded", True))}
-    print(json.dumps(results, ensure_ascii=False, indent=2))
+    print(json.dumps(summarize_sources(results) if args.summary else results, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
