@@ -48,10 +48,14 @@ def evaluate_meili(base, fixture, folded, *, typo_tolerance=True):
         wait_task(base, request(base, "DELETE", f"/indexes/{index}"))
 
 
-def evaluate_opensearch(base, fixture, folded):
+def evaluate_opensearch(base, fixture, folded, *, analyzer="standard"):
     index = "fidel_" + uuid4().hex
     transform = normalize if folded else lambda text: text
-    request(base, "PUT", f"/{index}", {"mappings": {"properties": {"text": {"type": "text", "analyzer": "standard"}}}})
+    settings = {}
+    if analyzer == "icu":
+        settings = {"analysis": {"analyzer": {"fidel_icu": {"type": "custom", "tokenizer": "icu_tokenizer", "filter": ["icu_folding"]}}}}
+        analyzer = "fidel_icu"
+    request(base, "PUT", f"/{index}", {"settings": settings, "mappings": {"properties": {"text": {"type": "text", "analyzer": analyzer}}}})
     try:
         for doc in fixture["documents"]:
             request(base, "PUT", f"/{index}/_doc/{doc['id']}", {"text": transform(doc["text"])})
@@ -100,19 +104,21 @@ def main():
     parser.add_argument("--fixture", type=Path, default=Path(__file__).with_name("smoke.json"))
     parser.add_argument("--disable-typo-tolerance", action="store_true", help="Disable Meilisearch's generic typo tolerance for both conditions")
     parser.add_argument("--postgres-rank", action="store_true", help="Rank PostgreSQL matches using its native cover-density ranking")
+    parser.add_argument("--opensearch-analyzer", choices=("standard", "icu"), default="standard", help="Use standard analysis or ICU tokenization and folding (requires analysis-icu)")
     args = parser.parse_args()
     fixture = validate_fixture(json.loads(args.fixture.read_text(encoding="utf-8")))
     if args.disable_typo_tolerance and args.engine != "meili":
         parser.error("--disable-typo-tolerance requires meili")
     if args.postgres_rank and args.engine != "postgres":
         parser.error("--postgres-rank requires postgres")
+    if args.opensearch_analyzer != "standard" and args.engine != "opensearch":
+        parser.error("--opensearch-analyzer requires opensearch")
     if args.engine == "postgres":
         results = {mode: list(evaluate_postgres(fixture, folded, ranked=args.postgres_rank)) for mode, folded in (("raw", False), ("folded", True))}
     elif args.engine == "meili":
         results = {mode: list(evaluate_meili("http://127.0.0.1:17700", fixture, folded, typo_tolerance=not args.disable_typo_tolerance)) for mode, folded in (("raw", False), ("folded", True))}
     else:
-        evaluate, base = {"meili": (evaluate_meili, "http://127.0.0.1:17700"), "opensearch": (evaluate_opensearch, "http://127.0.0.1:19200")}[args.engine]
-        results = {mode: list(evaluate(base, fixture, folded)) for mode, folded in (("raw", False), ("folded", True))}
+        results = {mode: list(evaluate_opensearch("http://127.0.0.1:19200", fixture, folded, analyzer=args.opensearch_analyzer)) for mode, folded in (("raw", False), ("folded", True))}
     print(json.dumps(results, ensure_ascii=False, indent=2))
 
 

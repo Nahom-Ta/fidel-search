@@ -17,7 +17,7 @@ services:
     tmpfs:
       - /var/lib/postgresql/data
   opensearch:
-    image: opensearchproject/opensearch:3.0.0
+    image: ${FIDEL_OPENSEARCH_IMAGE:-opensearchproject/opensearch:3.0.0}
     environment:
       discovery.type: single-node
       DISABLE_INSTALL_DEMO_CONFIG: "true"
