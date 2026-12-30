@@ -1,0 +1,19 @@
+{
+  "documents": [
+    {"id": "word-space", "text": "ሰላም፡ዓለም"},
+    {"id": "comma", "text": "ቡና፣ውሃ"},
+    {"id": "full-stop", "text": "ምሳሌ።ጸሐፊ"},
+    {"id": "numeral", "text": "ዓመት ፳፻፲፮"},
+    {"id": "latin", "text": "ሰላም"}
+  ],
+  "queries": [
+    {"query": "ሰላም ዓለም", "kind": "word-space", "source_id": "word-space", "relevant": ["word-space"]},
+    {"query": "ቡና ውሃ", "kind": "comma", "source_id": "comma", "relevant": ["comma"]},
+    {"query": "ምሳሌ ጸሐፊ", "kind": "full-stop", "source_id": "full-stop", "relevant": ["full-stop"]},
+    {"query": "፳፻፲፮", "kind": "numeral-original", "source_id": "numeral", "relevant": ["numeral"]},
+    {"query": "2016", "kind": "numeral-decimal", "source_id": "numeral", "relevant": ["numeral"]},
+    {"query": "selam", "kind": "romanized", "source_id": "latin", "relevant": ["latin"]},
+    {"query": "ሰላም", "kind": "exact", "source_id": "latin", "relevant": ["latin", "word-space"]}
+  ],
+  "review_status": "synthetic source-occurrence probes, pending linguistic review"
+}
