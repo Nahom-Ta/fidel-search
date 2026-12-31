@@ -78,11 +78,20 @@ def evaluate_meili(base, fixture, folded, *, typo_tolerance=True, numerals=False
 
 def evaluate_opensearch(base, fixture, folded, *, analyzer="standard", numerals=False):
     index = "fidel_" + uuid4().hex
-    transform = folding_transform(folded, numerals)
+    transform = folding_transform(folded and analyzer != "fidel", numerals)
     settings = {}
     if analyzer == "icu":
         settings = {"analysis": {"analyzer": {"fidel_icu": {"type": "custom", "tokenizer": "icu_tokenizer", "filter": ["icu_folding"]}}}}
         analyzer = "fidel_icu"
+    elif analyzer == "fidel":
+        if folded:
+            settings = {"analysis": {
+                "filter": {"fidel_am": {"type": "fidel_normalization", "language": "am"}},
+                "analyzer": {"fidel_am": {"type": "custom", "tokenizer": "standard", "filter": ["lowercase", "fidel_am"]}},
+            }}
+            analyzer = "fidel_am"
+        else:
+            analyzer = "standard"
     request(base, "PUT", f"/{index}", {"settings": settings, "mappings": {"properties": {"text": {"type": "text", "analyzer": analyzer}}}})
     try:
         for doc in fixture["documents"]:
@@ -135,7 +144,7 @@ def main():
     parser.add_argument("--disable-typo-tolerance", action="store_true", help="Disable Meilisearch's generic typo tolerance for both conditions")
     parser.add_argument("--postgres-rank", action="store_true", help="Rank PostgreSQL matches using its native cover-density ranking")
     parser.add_argument("--postgres-charabia", action="store_true", help="Use the PostgreSQL 18 pg_charabia baseline service")
-    parser.add_argument("--opensearch-analyzer", choices=("standard", "icu"), default="standard", help="Use standard analysis or ICU tokenization and folding (requires analysis-icu)")
+    parser.add_argument("--opensearch-analyzer", choices=("standard", "icu", "fidel"), default="standard", help="Compare standard, ICU, or the installed experimental Fidel plugin")
     parser.add_argument("--numerals", action="store_true", help="Enable Ethiopic numeral conversion in the folded condition")
     parser.add_argument("--summary", action="store_true", help="Print aggregate source-occurrence counts without query text")
     args = parser.parse_args()
@@ -148,6 +157,8 @@ def main():
         parser.error("--postgres-charabia requires postgres")
     if args.opensearch_analyzer != "standard" and args.engine != "opensearch":
         parser.error("--opensearch-analyzer requires opensearch")
+    if args.opensearch_analyzer == "fidel" and args.numerals:
+        parser.error("The Fidel plugin currently implements letter folding only")
     if args.engine == "postgres":
         results = {mode: list(evaluate_postgres(fixture, folded, ranked=args.postgres_rank, numerals=args.numerals, charabia=args.postgres_charabia)) for mode, folded in (("raw", False), ("folded", True))}
     elif args.engine == "meili":
