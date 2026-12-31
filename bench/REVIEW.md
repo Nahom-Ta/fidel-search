@@ -70,6 +70,8 @@ For the synthetic punctuation and numeral controls, run `python -X utf8 -m bench
 
 The engine runner's `--summary` flag reports source-found counts, source-first counts and total returned hits by probe kind without including query text. The OpenSearch baseline workflow can optionally fetch the five pinned article revisions on a disposable runner and print these aggregate statistics. Article content remains in the runner's temporary workspace.
 
+The `pg_charabia` baseline workflow verifies and installs its pinned v0.4.2 release into a disposable PostgreSQL 18.6 service. The runner flag `--postgres-charabia` selects this service and the native `public.charabia` text configuration. It requires the extension to be installed and created in the benchmark database.
+
 Check the actual persistent offline search index against the in-memory reference runner after closing and reopening its database:
 
 ```sh

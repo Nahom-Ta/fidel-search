@@ -6,7 +6,7 @@ Status: draft for review. Not yet posted upstream.
 
 Ethiopic text in Amharic contains several spelling variants that can refer to the same word. A query using `ሐብታሙ` may fail to match an indexed spelling `ሀብታሙ` under exact lexical matching. The Charabia normalizer pipeline appears to have no dedicated Ethiopic normalization implementation at the revision reviewed.
 
-Meilisearch's default typo tolerance matches this single-character smoke example already. Artificial sequences with multiple equivalence changes exposed a difference from generic typo matching, but meaningful relevance improvements still require a native-reviewed corpus and default-engine comparison before submitting this proposal.
+Meilisearch's default typo tolerance matches this single-character smoke example already. A five-article source-occurrence diagnostic found 26/79 known source articles for generated two-letter variants with default typo tolerance and 79/79 after normalization. Eleven additional articles reproduced the improvement from 56/92 to 92/92. Standard and ICU OpenSearch analyzers retrieved 0/79 raw variant sources and 79/79 folded sources in the initial five-article collection. Raw character-bigram BM25 already retrieved all variant sources, making relevance and rank comparisons important. The current evidence supports further validation, and the blinded human relevance collection remains pending. [Phase 0 validation report](phase0-report.md).
 
 ## Proposed scope
 

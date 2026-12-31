@@ -1,6 +1,6 @@
 # Phase 0 validation progress
 
-Status: **in progress**. The preliminary experiment supports testing the normalization hypothesis further; it does not establish application-level relevance or approval to publish integration changes.
+Status: **Phase 0 validation in progress, Phase 1 core implemented**. The independent human relevance judgments, broader linguistic sign-off, upstream prior-art review and specialized PostgreSQL extension baseline remain outstanding. The current decision is to continue offline validation and defer upstream integration submission until the remaining evidence is available.
 
 ## Repositories examined
 
@@ -23,17 +23,20 @@ SQLite FTS5, in-memory, with four synthetic documents and six manually specified
 
 These fixtures deliberately demonstrate the rule mechanism; there are too few cases and no negatively judged documents to infer population relevance, statistical significance, or precision. Five normalization unit tests pass.
 
-## Remaining validation gate
+## Validation gate status
 
-- Confirm existing upstream issues and implementations in Charabia, Lucene, OpenSearch and Meilisearch.
-- Study Lucene, OpenSearch and the remaining mentor-recommended repositories, including license provenance and pinned revisions.
-- Validate available publication names before creating a public project or packages.
-- Run actual Meilisearch, OpenSearch and PostgreSQL baseline experiments. Docker CLI exists locally; the Linux engine is not running or reachable. Rust compiler and Cargo were not found on PATH.
-- Obtain native-speaker review for the provisional rule list and establish a second reviewer for a sample of graded queries.
-- Verify licenses of every candidate model and dataset before importing or redistributing any data.
-- Draft an upstream Charabia issue for review and produce a documented go/no-go decision.
+| Requirement | Current evidence |
+|---|---|
+| Prior-art and upstream issue searches | Initial searches and repository inspection completed. Mainline Lucene and OpenSearch review, remaining repository licenses and an upstream recheck are outstanding. |
+| Publication names | Initial registry checks completed. Development packages remain local and names require rechecking before release. |
+| Engine baselines | SQLite, Meilisearch, PostgreSQL 15 simple, and OpenSearch 3.0 standard and ICU have executed. PostgreSQL 18 `pg_charabia` remains outstanding. |
+| Core and robustness | Rust, Python, native Python binding, CLI analysis and lossless segmentation implemented. Cross-platform CI, shared vectors and one-hour fuzz test passed. |
+| Native linguistic review | Eight spelling examples accepted by one fluent reviewer. Broader rule-level sign-off remains pending. |
+| Human relevance data | Blinded review tooling and candidate batches prepared. Independent relevance grades and human-written held-out queries remain pending. |
+| Data and model licenses | Initial inventory completed. Licensed article sources support the current diagnostics. Model and additional dataset provenance require further verification before use. |
+| Upstream proposal | Draft available in `docs/charabia-proposal.md`. Submission awaits Phase 0 approval. |
 
-Next steps are prior-art investigation, baseline infrastructure, and building a human-judged dataset. Do not treat the synthetic recall result as a production benchmark.
+The current source-probe results support completing the validation collection. Human-judged ranking, precision and statistical comparisons remain necessary for a release and upstream integration decision.
 
 ## Follow-up experiments and prior art
 
@@ -223,4 +226,17 @@ The follow-up synthetic fixture `bench/script-probes.json` exercises Ethiopic wo
 
 The same seven probes were executed locally on verified Meilisearch v1.15.2. Both raw and default folded configurations retrieved the original Ethiopic numeral as well as all punctuation and exact controls. Enabling numeral conversion also retrieved the decimal equivalent `2016`, while preserving the original numeral query results. The romanized query returned no hits in all modes. The process was stopped after the experiment. All 52 Python tests passed.
 
-The engine runner now emits optional aggregate source-occurrence statistics without query text. The summary was checked against the previously saved supplemental Meilisearch reports and reproduced its documented counts. The baseline CI workflow also includes PostgreSQL numeral controls and an optional article-revision retrieval experiment for both OpenSearch analyzers. These new CI runs remain pending.
+The engine runner now emits optional aggregate source-occurrence statistics without query text. The summary was checked against the previously saved supplemental Meilisearch reports and reproduced its documented counts. The [article and PostgreSQL CI run](https://github.com/Nahom-Ta/fidel-search/actions/runs/52780615740) completed successfully. PostgreSQL 15 simple retrieved the three punctuation controls and exact control, and missed both numeral forms without conversion. With conversion, both numeral forms retrieved their source. The romanized control returned no results.
+
+On the five pinned article revisions, both OpenSearch analyzers returned identical aggregate results in the following source-probe experiment.
+
+| Query set | Raw source found | Folded source found | Raw source first | Folded source first | Raw hits | Folded hits |
+|---|---:|---:|---:|---:|---:|---:|
+| Two substitutions (79) | 0 | 79 | 0 | 60 | 0 | 137 |
+| Original controls (47) | 47 | 47 | 37 | 37 | 77 | 77 |
+
+The runner retrieved the pinned revisions, generated the source probes locally in its disposable workspace and printed only aggregate statistics. The five-article OpenSearch result is consistent with SQLite and PostgreSQL exact token retrieval. Independent relevance judgments remain necessary for comparing precision and ranking.
+
+### Specialized PostgreSQL baseline infrastructure
+
+The `pg_charabia` v0.4.2 release documentation specifies Linux AMD64, PostgreSQL 18 and UTF-8. Its original code and documentation use MIT, while embedded third-party resources retain their separate notices. The release asset `pg_charabia-0.4.2-pg18-linux-amd64-e035e7d775f9.tar.gz` was identified through GitHub release metadata with SHA-256 `e42a13b2216db6eb6aa9a520435746608ea7f537c2595b23c67eb8e71cc3fcd8`. The new disposable CI baseline pins the upstream PostgreSQL 18.6 image digest, verifies the archive and its internal manifest checksums, installs the released extension, and runs native FTS with `public.charabia`. Actual execution is pending. [Upstream release](https://github.com/hhkbble/pg_charabia/releases/tag/v0.4.2).
