@@ -264,3 +264,5 @@ The [native plugin benchmark](https://github.com/Nahom-Ta/fidel-search/actions/r
 ## Phase 3 experimental offline cross-script search
 
 Rust, standalone Python and the native Python extension share basic-series Amharic romanization vectors. A disambiguation-free ALA-LC-derived style and provisional informal key support an opt-in SQLite index, with original-script matches prioritized. Tests cover both query directions, persistence, replacement, deletion, disabled mode and language rejection. The 58 Python tests, four native binding tests and Rust workspace tests passed locally. The informal keys and retrieval quality remain subject to independent review.
+
+The next client integration adds a dependency-free, loopback-only read-only HTTP search endpoint and browser interface for an existing SQLite index. The interface displays original document text and match types. Local HTTP tests exercise Unicode results, romanized retrieval, read-only opening, configuration checks, invalid inputs, origin restrictions and packaged assets. All 62 Python tests passed locally.

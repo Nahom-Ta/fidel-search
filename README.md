@@ -21,6 +21,22 @@ python -X utf8 -m fidel_search --db romanized.sqlite --romanized search selam
 
 The result includes `ሰላም፡ዓለም` with match type `romanized`. Exact and normalized matches take priority. Romanization covers basic syllable series, and its informal spelling keys require human review. See [the normalization specification](spec/normalization.md).
 
+### Local browser and HTTP clients
+
+Open an existing database using the same index options used to create it:
+
+```sh
+python -X utf8 -m fidel_search --db romanized.sqlite --romanized serve
+```
+
+Visit <http://127.0.0.1:8765/> in a browser. The browser interface and JSON API use the existing local index in read-only mode; they require no external services or downloaded frontend dependencies. A client can request the same results directly:
+
+```sh
+curl 'http://127.0.0.1:8765/api/search?q=selam&limit=5'
+```
+
+The API returns `{"results": [{"id": "greeting", "text": "ሰላም፡ዓለም", "match": "romanized"}]}` for the demo above. It accepts a nonempty UTF-8 query up to 1024 characters and an optional limit from 1 to 100. The default limit is 10. Use `--port` to select another local port. The service binds only to IPv4 loopback and is intended for single-user local development. Stop it with Ctrl+C.
+
 To install the development package from a checkout, run `python -m pip install .` and use the `fidel-search` command in place of `python -m fidel_search`. This package is currently a development build and has not been released on PyPI.
 
 ```sh

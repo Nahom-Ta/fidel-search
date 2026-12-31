@@ -27,7 +27,7 @@ class SearchIndex:
     normalize documents and queries using different options.
     """
 
-    def __init__(self, path: Path | str, *, language: str = "am", numerals: bool = False, romanized: bool = False):
+    def __init__(self, path: Path | str, *, language: str = "am", numerals: bool = False, romanized: bool = False, read_only: bool = False):
         if language not in {"am", "ti"}:
             raise ValueError("Unsupported language")
         if romanized and language != "am":
@@ -35,20 +35,33 @@ class SearchIndex:
         self.language = language
         self.numerals = numerals
         self.romanized = romanized
-        self.connection = sqlite3.connect(path, timeout=10)
+        location = Path(path).resolve().as_uri() + "?mode=ro" if read_only else path
+        self.connection = sqlite3.connect(location, timeout=10, uri=read_only)
         try:
-            self._initialize()
+            if read_only:
+                self._check_configuration()
+            else:
+                self._initialize()
         except Exception:
             self.connection.close()
             raise
+
+    def _expected_configuration(self) -> dict[str, str]:
+        expected = {"schema": "1", "language": self.language, "numerals": str(self.numerals)}
+        if self.romanized:
+            expected["romanized"] = "True"
+        return expected
+
+    def _check_configuration(self) -> None:
+        existing = dict(self.connection.execute("SELECT key, value FROM config"))
+        if existing != self._expected_configuration():
+            raise ValueError(f"Index configuration does not match: {existing}")
 
     def _initialize(self) -> None:
         with self.connection:
             self.connection.execute("BEGIN IMMEDIATE")
             self.connection.execute("CREATE TABLE IF NOT EXISTS config (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
-            expected = {"schema": "1", "language": self.language, "numerals": str(self.numerals)}
-            if self.romanized:
-                expected["romanized"] = "True"
+            expected = self._expected_configuration()
             existing = dict(self.connection.execute("SELECT key, value FROM config"))
             if existing and existing != expected:
                 raise ValueError(f"Index configuration does not match: {existing}")

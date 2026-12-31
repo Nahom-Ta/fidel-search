@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fidel Search</title>
+  <link rel="stylesheet" href="/client.css">
+  <script src="/client.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <span class="identity" lang="am">ፊደል</span>
+      <h1>Fidel Search</h1>
+      <p>Search your local documents.</p>
+    </header>
+    <form id="search" role="search">
+      <label for="query">Search</label>
+      <div class="search-field">
+        <input id="query" type="search" name="q" placeholder="ሰላም" maxlength="1024" required>
+        <button type="submit">Search</button>
+      </div>
+    </form>
+    <p id="status" role="status" aria-live="polite"></p>
+    <ol id="results" class="results"></ol>
+  </main>
+</body>
+</html>

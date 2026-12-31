@@ -21,3 +21,6 @@ Issues = "https://github.com/Nahom-Ta/fidel-search/issues"
 [tool.setuptools]
 packages = ["fidel_search"]
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+
+[tool.setuptools.package-data]
+fidel_search = ["web/*.html", "web/*.css", "web/*.js"]
