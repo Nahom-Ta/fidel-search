@@ -1,6 +1,6 @@
 # Phase 0 validation progress
 
-Status: **Phase 0 validation in progress, Phase 1 core implemented**. The independent human relevance judgments, broader linguistic sign-off, upstream prior-art review and specialized PostgreSQL extension baseline remain outstanding. The current decision is to continue offline validation and defer upstream integration submission until the remaining evidence is available.
+Status: **Phase 0 validation in progress, Phase 1 core implemented**. The independent human relevance judgments, broader linguistic sign-off and upstream prior-art review remain outstanding. All planned engine families have now executed a synthetic baseline. The current decision is to continue offline validation and defer upstream integration submission until the remaining evidence is available.
 
 ## Repositories examined
 
@@ -29,7 +29,7 @@ These fixtures deliberately demonstrate the rule mechanism; there are too few ca
 |---|---|
 | Prior-art and upstream issue searches | Initial searches and repository inspection completed. Mainline Lucene and OpenSearch review, remaining repository licenses and an upstream recheck are outstanding. |
 | Publication names | Initial registry checks completed. Development packages remain local and names require rechecking before release. |
-| Engine baselines | SQLite, Meilisearch, PostgreSQL 15 simple, and OpenSearch 3.0 standard and ICU have executed. PostgreSQL 18 `pg_charabia` remains outstanding. |
+| Engine baselines | SQLite, Meilisearch, PostgreSQL 15 simple, OpenSearch 3.0 standard and ICU, and PostgreSQL 18 `pg_charabia` have executed. The specialized PostgreSQL article-source comparison is pending. |
 | Core and robustness | Rust, Python, native Python binding, CLI analysis and lossless segmentation implemented. Cross-platform CI, shared vectors and one-hour fuzz test passed. |
 | Native linguistic review | Eight spelling examples accepted by one fluent reviewer. Broader rule-level sign-off remains pending. |
 | Human relevance data | Blinded review tooling and candidate batches prepared. Independent relevance grades and human-written held-out queries remain pending. |
@@ -239,4 +239,6 @@ The runner retrieved the pinned revisions, generated the source probes locally i
 
 ### Specialized PostgreSQL baseline infrastructure
 
-The `pg_charabia` v0.4.2 release documentation specifies Linux AMD64, PostgreSQL 18 and UTF-8. Its original code and documentation use MIT, while embedded third-party resources retain their separate notices. The release asset `pg_charabia-0.4.2-pg18-linux-amd64-e035e7d775f9.tar.gz` was identified through GitHub release metadata with SHA-256 `e42a13b2216db6eb6aa9a520435746608ea7f537c2595b23c67eb8e71cc3fcd8`. The new disposable CI baseline pins the upstream PostgreSQL 18.6 image digest, verifies the archive and its internal manifest checksums, installs the released extension, and runs native FTS with `public.charabia`. Actual execution is pending. [Upstream release](https://github.com/hhkbble/pg_charabia/releases/tag/v0.4.2).
+The `pg_charabia` v0.4.2 release documentation specifies Linux AMD64, PostgreSQL 18 and UTF-8. Its original code and documentation use MIT, while embedded third-party resources retain their separate notices. The release asset `pg_charabia-0.4.2-pg18-linux-amd64-e035e7d775f9.tar.gz` was identified through GitHub release metadata with SHA-256 `e42a13b2216db6eb6aa9a520435746608ea7f537c2595b23c67eb8e71cc3fcd8`. The disposable CI baseline pins the upstream PostgreSQL 18.6 image digest, verifies the archive and its internal manifest checksums, installs the released extension, and runs native FTS with `public.charabia`. [Upstream release](https://github.com/hhkbble/pg_charabia/releases/tag/v0.4.2).
+
+The [first execution](https://github.com/Nahom-Ta/fidel-search/actions/runs/52939050495) succeeded. Raw `pg_charabia` retrieved 2/6 targets in the synthetic spelling fixture, while normalization retrieved all six. The original Ethiopic numeral was retrievable in both raw and default folded conditions. Opt-in numeral conversion retrieved both the original numeral and its decimal equivalent. Punctuation and exact controls passed in all modes, and the romanized query returned no hits. A manually triggered five-article comparison will use the same pinned revisions and aggregate source-probe statistics as the OpenSearch experiment.
