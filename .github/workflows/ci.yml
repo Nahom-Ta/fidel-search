@@ -5,6 +5,28 @@ on:
 permissions:
   contents: read
 jobs:
+  wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: rustup toolchain install 1.86.0 --profile minimal --component rustfmt --component clippy --target wasm32-unknown-unknown
+      - run: cargo +1.86.0 fmt --manifest-path bindings/wasm/Cargo.toml --check
+      - run: cargo +1.86.0 clippy --manifest-path bindings/wasm/Cargo.toml --target wasm32-unknown-unknown --locked -- -D warnings
+      - run: cargo +1.86.0 build --manifest-path bindings/wasm/Cargo.toml --target wasm32-unknown-unknown --release --locked
+      - name: Verify and unpack wasm-bindgen CLI
+        run: |
+          name=wasm-bindgen-0.2.129-x86_64-unknown-linux-musl
+          curl --fail --location --silent --show-error "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/0.2.129/$name.tar.gz" -o "$RUNNER_TEMP/$name.tar.gz"
+          echo "82d12bb940e2d4e72e0d5605387fc1b8ca179044e012b620f0ce4e7440e8320e  $RUNNER_TEMP/$name.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/$name.tar.gz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/$name" >> "$GITHUB_PATH"
+      - name: Generate and test both JavaScript targets
+        run: |
+          wasm-bindgen --version
+          binary=bindings/wasm/target/wasm32-unknown-unknown/release/fidel_search_wasm.wasm
+          wasm-bindgen --target nodejs --out-dir bindings/wasm/pkg/node "$binary"
+          wasm-bindgen --target web --out-dir bindings/wasm/pkg/web "$binary"
+          node bindings/wasm/test.mjs
   test:
     runs-on: ${{ matrix.os }}
     strategy:

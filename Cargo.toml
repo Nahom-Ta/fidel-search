@@ -1,4 +1,4 @@
 [workspace]
 members = ["crates/fidel-core", "crates/fidel-cli"]
-exclude = ["bindings/python", "fuzz", "adapters/charabia"]
+exclude = ["bindings/python", "bindings/wasm", "fuzz", "adapters/charabia"]
 resolver = "2"

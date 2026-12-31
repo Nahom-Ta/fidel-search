@@ -64,6 +64,8 @@ The adapter is a development integration in this repository. It requires an expl
 
 An optional native Python extension exposes the Rust core for Python 3.11 and newer. Build and install it from a source checkout with `python -m pip install ./bindings/python`, then use `fidel_search_native.normalize`, `fidel_search_native.normalize_numerals`, `fidel_search_native.segment`, or `fidel_search_native.romanize`. The standalone Python package is available independently. The native extension is a development package and has not been published to PyPI.
 
+An experimental [WebAssembly binding](bindings/wasm/README.md) exposes the same Rust text operations to Node.js and browser applications, with JavaScript-compatible UTF-16 segmentation offsets and offline operation after the module is loaded.
+
 To compare paired results with source-grouped uncertainty estimates:
 
 ```sh
