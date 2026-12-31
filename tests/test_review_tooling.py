@@ -1,6 +1,6 @@
 import unittest
 
-from bench.reviews import review_summary
+from bench.reviews import merge_review_exports, review_summary
 from bench.variants import generate_multi_variants, generate_variants, generate_word_candidates
 from fidel_search.normalization import normalize
 
@@ -67,3 +67,20 @@ class ReviewTests(unittest.TestCase):
         item = {"candidate_id": "x", "reviewer_id": "a", "grade": 2}
         with self.assertRaises(ValueError):
             review_summary([{"candidate_id": "x"}], [item, item])
+
+    def test_merge_repeated_exports_without_duplicate_votes(self):
+        candidates = [{"candidate_id": "x"}, {"candidate_id": "y"}]
+        first = {"candidate_id": "x", "reviewer_id": "a", "grade": 2}
+        second = {"candidate_id": "y", "reviewer_id": "a", "grade": 0}
+        independent = {"candidate_id": "x", "reviewer_id": "b", "grade": 2}
+        merged = merge_review_exports(candidates, [[first], [first, second], [independent]])
+        self.assertEqual(merged, [first, independent, second])
+        self.assertEqual(review_summary(candidates, merged)["agreed_gold"], {"x": 2})
+
+    def test_merge_rejects_conflicting_updates_and_unknown_candidates(self):
+        candidates = [{"candidate_id": "x"}]
+        first = {"candidate_id": "x", "reviewer_id": "a", "grade": 2}
+        with self.assertRaises(ValueError):
+            merge_review_exports(candidates, [[first], [{**first, "grade": 1}]])
+        with self.assertRaises(ValueError):
+            merge_review_exports(candidates, [[{**first, "candidate_id": "unknown"}]])

@@ -57,12 +57,40 @@ def review_summary(candidates: list[dict], judgments: list[dict]) -> dict:
     }
 
 
+def merge_review_exports(candidates: list[dict], exports: list[list[dict]]) -> list[dict]:
+    """Combine independently submitted batches and repeated partial exports."""
+    merged = {}
+    for judgments in exports:
+        review_summary(candidates, judgments)
+        for row in judgments:
+            key = (row["candidate_id"], row["reviewer_id"])
+            grade = row["grade"]
+            if key in merged and merged[key] != grade:
+                raise ValueError(f"Conflicting grades from reviewer {key[1]!r} for candidate {key[0]!r}")
+            merged[key] = grade
+    result = [
+        {"candidate_id": candidate, "reviewer_id": reviewer, "grade": grade}
+        for (candidate, reviewer), grade in sorted(merged.items())
+    ]
+    # Validate the combined pool as well, including the fixed reviewer pair.
+    review_summary(candidates, result)
+    return result
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("candidates", type=Path)
-    parser.add_argument("judgments", type=Path)
+    parser.add_argument("judgments", type=Path, nargs="+")
+    parser.add_argument("--merged-output", type=Path, help="Write validated, deduplicated JSONL judgments")
     args = parser.parse_args()
-    print(json.dumps(review_summary(load_jsonl(args.candidates), load_jsonl(args.judgments)), indent=2))
+    candidates = load_jsonl(args.candidates)
+    exports = [load_jsonl(path) for path in args.judgments]
+    judgments = merge_review_exports(candidates, exports) if len(exports) > 1 or args.merged_output else exports[0]
+    summary = review_summary(candidates, judgments)
+    if args.merged_output:
+        args.merged_output.parent.mkdir(parents=True, exist_ok=True)
+        args.merged_output.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in judgments), encoding="utf-8")
+    print(json.dumps(summary, indent=2))
 
 
 if __name__ == "__main__":

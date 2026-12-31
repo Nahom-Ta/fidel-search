@@ -118,4 +118,12 @@ Use the agreement tool to check coverage, Cohen's kappa and disagreements:
 python -X utf8 -m bench.reviews candidates.jsonl judgments.jsonl
 ```
 
+To combine multiple saved review batches or repeated partial exports, provide each JSONL file and a merged output path:
+
+```sh
+python -X utf8 -m bench.reviews candidates.jsonl reviewer-a-batch-01.jsonl reviewer-a-batch-02.jsonl reviewer-b-batch-01.jsonl --merged-output judgments.jsonl
+```
+
+Identical repeated grades are counted once. Conflicting grades from the same reviewer and candidate require resolution before merging. The command validates the selected candidate pool and pair of reviewer identifiers before writing the output. Two reviewers can disagree with each other and their conflicting judgments remain visible in the agreement report.
+
 At least 20% of a future evaluation collection should have independent duplicate judgments. The review utility exports matching double judgments only and leaves single judgments and disagreements for additional review; its synthetic candidates are not a substitute for real user-written queries or held-out relevance judgments.
