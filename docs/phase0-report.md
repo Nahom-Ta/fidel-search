@@ -1,6 +1,6 @@
 # Phase 0 validation progress
 
-Status: **Phase 0 validation in progress, Phase 1 core implemented**. The independent human relevance judgments, broader linguistic sign-off and upstream prior-art review remain outstanding. All planned engine families have now executed a synthetic baseline. The current decision is to continue offline validation and defer upstream integration submission until the remaining evidence is available.
+Status: **Phase 1 core implemented, Phase 2 experimental integration underway**. All planned engine families have executed synthetic and article-source baselines. At the owner's direction, local engine adapter development is proceeding while independent relevance judgments and broader linguistic sign-off remain open for release validation. External upstream submission awaits approval.
 
 ## Repositories examined
 
@@ -252,3 +252,7 @@ Cloned the Apache-2.0 Amharic IR Benchmarks repository at `c70c9b577de6742f23dc2
 Hugging Face metadata confirms the four reviewed Amharic embedding, ColBERT, SPLADE and reranker checkpoints declare MIT and identify the CC BY-NC-SA 4.0 V2 retrieval dataset as training data. Their common base model has no declared model-card license. The Harrier fine-tuned model declares MIT while its named fine-tuning dataset has no declared license. The [expanded license inventory](data-licenses.md) records pinned revisions and the remaining provenance questions. No model weights or additional dataset contents were imported.
 
 The review tooling now combines multiple batch exports and repeated partial submissions into a validated JSONL file. Repeated identical votes are deduplicated, conflicting updates from a single reviewer are rejected, and disagreements between independent reviewers remain available for adjudication. The CLI was verified using temporary synthetic records, and all 54 Python tests pass. The actual relevance review collection still awaits human judgments.
+
+## Phase 2 experimental Charabia integration
+
+A new local `fidel-charabia` adapter crate uses the published Charabia 0.10.0 tokenizer and the existing Rust homophone mapping. The upstream project declares MIT. Default optional linguistic dictionaries are disabled in this adapter's dependency configuration. The application supplies an explicit language profile, and additional folding occurs only for Ethiopic tokens when Amharic is selected and lossy normalization is enabled. The original source offsets and token classification are preserved, and upstream character-map handling creates or updates byte mappings as needed. All three adapter tests passed offline, including the shared six-query synthetic retrieval fixture with two raw matches and six folded matches. Upstream integration submission and human linguistic validation remain outstanding.

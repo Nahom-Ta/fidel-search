@@ -27,6 +27,16 @@ The Rust library and Python experiment share the same conformance vectors. The b
 
 The Rust CLI's `--analyze` flag emits JSON containing the original text, the normalized text and lossless segments. Segment offsets are half-open UTF-8 byte ranges in the original input, allowing consumers to recover each original slice exactly. The CLI reads standard input when text arguments are omitted.
 
+## Experimental engine adapter
+
+The local `fidel-charabia` crate wraps Charabia 0.10.0 tokenization and applies the provisional Amharic homophone rules only when the caller explicitly selects the Amharic language and enables lossy normalization. It retains original byte and character offsets, token classification and character mapping. Run its tests with:
+
+```sh
+cargo test --manifest-path adapters/charabia/Cargo.toml --locked
+```
+
+The adapter is a development integration in this repository. It requires an explicit language profile supplied by the application and awaits linguistic review before production use.
+
 An optional native Python extension exposes the Rust core for Python 3.11 and newer. Build and install it from a source checkout with `python -m pip install ./bindings/python`, then use `fidel_search_native.normalize`, `fidel_search_native.normalize_numerals`, or `fidel_search_native.segment`. The standalone Python package is available independently. The native extension is a development package and has not been published to PyPI.
 
 To compare paired results with source-grouped uncertainty estimates:

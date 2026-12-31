@@ -35,7 +35,11 @@ impl Default for Options {
     }
 }
 
-fn fold_amharic(c: char) -> char {
+/// Fold one character using the provisional Amharic homophone families.
+///
+/// Callers select the Amharic profile explicitly before applying this mapping.
+/// All characters outside the documented families are returned unchanged.
+pub fn fold_amharic_letter(c: char) -> char {
     let point = u32::from(c);
     let mapped = match point {
         0x1210..=0x1216 => point - 0x10,
@@ -59,7 +63,7 @@ pub fn normalize(input: &str, options: Options) -> String {
             if c == '\u{1361}' {
                 ' '
             } else if options.language == Language::Amharic && options.fold_homophones {
-                fold_amharic(c)
+                fold_amharic_letter(c)
             } else {
                 c
             }
