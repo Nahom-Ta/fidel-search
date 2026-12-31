@@ -15,3 +15,5 @@ Introduce a narrowly scoped, opt-in or language-gated normalizer that folds docu
 ## Validation before submission
 
 Confirm language detection and user configuration behavior, native-speaker review of rule tables, existing maintainers' preferences, exact query behavior, and a benchmark against the default pipeline. Include token-map tests and representative Amharic benchmark texts. Seek maintainer feedback before implementing or publishing an upstream PR.
+
+Charabia's `Language::Amh` and `Script::Ethiopic` already exist, while Tigrinya is absent from the language enumeration at the reviewed revision. The proposal therefore requires explicit Amharic language selection or validated disambiguation before enabling any shared-script letter folding. [Detection source](https://github.com/meilisearch/charabia/blob/bc63b9860434f06cf78b51bb0eab00aaefb69f15/charabia/src/detection/script_language.rs).
