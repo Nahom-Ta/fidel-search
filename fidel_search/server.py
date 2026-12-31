@@ -5,6 +5,7 @@ import sqlite3
 from dataclasses import asdict
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from importlib.resources import files
+from socketserver import TCPServer
 from urllib.parse import parse_qs, urlsplit
 
 from .index import SearchIndex
@@ -14,6 +15,13 @@ class SearchServer(HTTPServer):
     def __init__(self, index: SearchIndex, port: int):
         self.index = index
         super().__init__(("127.0.0.1", port), SearchHandler)
+
+    def server_bind(self):
+        # HTTPServer.server_bind performs a reverse DNS lookup. The service
+        # already has a fixed loopback address and can start without DNS.
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address
+
 
 class SearchHandler(BaseHTTPRequestHandler):
     server: SearchServer

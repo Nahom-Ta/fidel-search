@@ -6,6 +6,7 @@ import tempfile
 import threading
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 from urllib.parse import urlencode
 
 from fidel_search.index import SearchIndex
@@ -82,3 +83,10 @@ class LocalServerTests(unittest.TestCase):
         with self.assertRaises(sqlite3.OperationalError):
             SearchIndex(missing, read_only=True)
         self.assertFalse(missing.exists())
+
+    def test_server_startup_avoids_dns_lookup(self):
+        with SearchIndex(self.path, romanized=True, read_only=True) as index:
+            with patch("socket.getfqdn", side_effect=AssertionError("Unexpected DNS lookup")):
+                with SearchServer(index, 0) as server:
+                    self.assertEqual(server.server_name, "127.0.0.1")
+                    self.assertGreater(server.server_port, 0)
