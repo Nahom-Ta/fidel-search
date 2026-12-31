@@ -12,6 +12,15 @@ python -X utf8 -m fidel_search --db demo.sqlite --numerals search "2016"
 
 The persistent SQLite index accepts JSONL records with string `id` and `text` fields. Adding an existing ID replaces its text; the `remove` command deletes its entries. Results preserve original text and indicate whether they matched exactly or through normalization. Keep the same language and numeral settings when reopening a database. The current CLI performs phrase matching, and Amharic folding is provisional pending language review.
 
+For experimental offline Amharic cross-script matching, create a separate index with `--romanized` and keep that flag when reopening it:
+
+```sh
+python -X utf8 -m fidel_search --db romanized.sqlite --romanized add bench/demo-documents.jsonl
+python -X utf8 -m fidel_search --db romanized.sqlite --romanized search selam
+```
+
+The result includes `ሰላም፡ዓለም` with match type `romanized`. Exact and normalized matches take priority. Romanization covers basic syllable series, and its informal spelling keys require human review. See [the normalization specification](spec/normalization.md).
+
 To install the development package from a checkout, run `python -m pip install .` and use the `fidel-search` command in place of `python -m fidel_search`. This package is currently a development build and has not been released on PyPI.
 
 ```sh
@@ -37,7 +46,7 @@ cargo test --manifest-path adapters/charabia/Cargo.toml --locked
 
 The adapter is a development integration in this repository. It requires an explicit language profile supplied by the application and awaits linguistic review before production use.
 
-An optional native Python extension exposes the Rust core for Python 3.11 and newer. Build and install it from a source checkout with `python -m pip install ./bindings/python`, then use `fidel_search_native.normalize`, `fidel_search_native.normalize_numerals`, or `fidel_search_native.segment`. The standalone Python package is available independently. The native extension is a development package and has not been published to PyPI.
+An optional native Python extension exposes the Rust core for Python 3.11 and newer. Build and install it from a source checkout with `python -m pip install ./bindings/python`, then use `fidel_search_native.normalize`, `fidel_search_native.normalize_numerals`, `fidel_search_native.segment`, or `fidel_search_native.romanize`. The standalone Python package is available independently. The native extension is a development package and has not been published to PyPI.
 
 To compare paired results with source-grouped uncertainty estimates:
 

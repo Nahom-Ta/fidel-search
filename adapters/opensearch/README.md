@@ -13,3 +13,5 @@ java -cp adapters/opensearch/target/classes org.fidelsearch.opensearch.Normaliza
 The adapter CI workflow builds a local OpenSearch image with the plugin, starts the disposable benchmark service and runs `smoke.py` to check token text, original offsets, explicit language selection and search retrieval.
 
 With the plugin installed and the benchmark service running, compare the standard analyzer against native Fidel token folding by running `python -X utf8 -m bench.engine_smoke opensearch --opensearch-analyzer fidel`. Both conditions receive the original document and query strings. The optional article experiment prints aggregate source counts.
+
+The [native plugin benchmark run](https://github.com/Nahom-Ta/fidel-search/actions/runs/53011009750) retrieved 79 of 79 generated variant source targets from five pinned articles, compared with zero using standard analysis. Both conditions retrieved all 47 original controls. These source-occurrence diagnostics require independent relevance evaluation before drawing broader search-quality conclusions.

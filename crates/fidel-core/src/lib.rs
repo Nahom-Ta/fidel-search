@@ -5,6 +5,8 @@ use unicode_normalization::UnicodeNormalization;
 
 mod numerals;
 pub use numerals::{normalize_numerals, parse_ethiopic_number};
+mod romanization;
+pub use romanization::{romanize, RomanizationStyle};
 mod segmentation;
 pub use segmentation::{segment, Segment, SegmentKind};
 

@@ -1,4 +1,4 @@
-use fidel_core::{Language, Options, SegmentKind};
+use fidel_core::{Language, Options, RomanizationStyle, SegmentKind};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 
@@ -23,6 +23,16 @@ fn normalize_numerals(text: &str) -> String {
     fidel_core::normalize_numerals(text)
 }
 
+#[pyfunction(signature = (text, *, style = "ala_lc"))]
+fn romanize(text: &str, style: &str) -> PyResult<String> {
+    let style = match style {
+        "ala_lc" => RomanizationStyle::AlaLc,
+        "informal" => RomanizationStyle::Informal,
+        _ => return Err(PyValueError::new_err("Unsupported romanization style")),
+    };
+    Ok(fidel_core::romanize(text, style))
+}
+
 #[pyfunction]
 fn segment(text: &str) -> Vec<(&'static str, String)> {
     fidel_core::segment(text)
@@ -42,6 +52,7 @@ fn segment(text: &str) -> Vec<(&'static str, String)> {
 fn fidel_search_native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(normalize, module)?)?;
     module.add_function(wrap_pyfunction!(normalize_numerals, module)?)?;
+    module.add_function(wrap_pyfunction!(romanize, module)?)?;
     module.add_function(wrap_pyfunction!(segment, module)?)?;
     Ok(())
 }

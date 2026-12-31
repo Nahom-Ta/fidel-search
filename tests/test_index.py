@@ -48,3 +48,27 @@ class SearchIndexTests(unittest.TestCase):
             self.assertEqual(index.search('" OR *'), [])
             with self.assertRaises(ValueError):
                 index.search("one", limit=0)
+
+    def test_opt_in_romanized_lookup_and_exact_priority(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "search.sqlite"
+            with SearchIndex(path, romanized=True) as index:
+                index.add([{"id": "a", "text": "ሰላም"}, {"id": "b", "text": "selam"}])
+                self.assertEqual([(hit.id, hit.match) for hit in index.search("selam")], [("b", "exact"), ("a", "romanized")])
+                self.assertEqual([(hit.id, hit.match) for hit in index.search("ሰላም")], [("a", "exact"), ("b", "romanized")])
+                self.assertEqual(index.search("salame")[0].id, "a")
+            with SearchIndex(path, romanized=True) as index:
+                self.assertEqual(index.search("selam", limit=1)[0].id, "b")
+                index.add([{"id": "a", "text": "ቡና"}])
+                self.assertEqual([hit.id for hit in index.search("selam")], ["b"])
+                self.assertTrue(index.remove("b"))
+                self.assertEqual(index.search("selam"), [])
+            with self.assertRaises(ValueError):
+                SearchIndex(path)
+
+    def test_romanization_is_explicit_and_amharic_only(self):
+        with SearchIndex(":memory:") as index:
+            index.add([{"id": "a", "text": "ሰላም"}])
+            self.assertEqual(index.search("selam"), [])
+        with self.assertRaises(ValueError):
+            SearchIndex(":memory:", language="ti", romanized=True)

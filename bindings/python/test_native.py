@@ -7,6 +7,7 @@ from pathlib import Path
 import fidel_search_native as native
 from fidel_search.normalization import normalize
 from fidel_search.numerals import normalize_numerals
+from fidel_search.romanization import romanize
 from fidel_search.segmentation import segment
 
 
@@ -36,3 +37,12 @@ class NativeTests(unittest.TestCase):
         self.assertEqual(native.segment(text), segment(text))
         with self.assertRaises(ValueError):
             native.normalize(text, language="en")
+
+    def test_romanization_vectors(self):
+        for line in (VECTORS / "romanization.tsv").read_text(encoding="utf-8").splitlines()[1:]:
+            text, scholarly, informal = line.split("\t")
+            self.assertEqual(native.romanize(text), scholarly)
+            self.assertEqual(native.romanize(text, style="informal"), informal)
+            self.assertEqual(native.romanize(text), romanize(text))
+        with self.assertRaises(ValueError):
+            native.romanize("ሰላም", style="unknown")

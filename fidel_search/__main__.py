@@ -15,6 +15,7 @@ def main() -> None:
     parser.add_argument("--db", type=Path, required=True)
     parser.add_argument("--language", choices=("am", "ti"), default="am")
     parser.add_argument("--numerals", action="store_true")
+    parser.add_argument("--romanized", action="store_true", help="Enable experimental Amharic cross-script search")
     commands = parser.add_subparsers(dest="command", required=True)
     add = commands.add_parser("add", help="Add JSONL documents with id and text fields")
     add.add_argument("file", type=Path)
@@ -25,7 +26,7 @@ def main() -> None:
     remove.add_argument("id")
     args = parser.parse_args()
     try:
-        with SearchIndex(args.db, language=args.language, numerals=args.numerals) as index:
+        with SearchIndex(args.db, language=args.language, numerals=args.numerals, romanized=args.romanized) as index:
             if args.command == "add":
                 with args.file.open(encoding="utf-8") as source:
                     count = index.add(json.loads(line) for line in source if line.strip())

@@ -7,6 +7,7 @@ from pathlib import Path
 from .benchmark import phrase
 from .normalization import normalize
 from .numerals import normalize_numerals
+from .romanization import romanize
 
 
 @dataclass(frozen=True)
@@ -26,11 +27,14 @@ class SearchIndex:
     normalize documents and queries using different options.
     """
 
-    def __init__(self, path: Path | str, *, language: str = "am", numerals: bool = False):
+    def __init__(self, path: Path | str, *, language: str = "am", numerals: bool = False, romanized: bool = False):
         if language not in {"am", "ti"}:
             raise ValueError("Unsupported language")
+        if romanized and language != "am":
+            raise ValueError("Romanized search requires the Amharic profile")
         self.language = language
         self.numerals = numerals
+        self.romanized = romanized
         self.connection = sqlite3.connect(path, timeout=10)
         try:
             self._initialize()
@@ -43,6 +47,8 @@ class SearchIndex:
             self.connection.execute("BEGIN IMMEDIATE")
             self.connection.execute("CREATE TABLE IF NOT EXISTS config (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
             expected = {"schema": "1", "language": self.language, "numerals": str(self.numerals)}
+            if self.romanized:
+                expected["romanized"] = "True"
             existing = dict(self.connection.execute("SELECT key, value FROM config"))
             if existing and existing != expected:
                 raise ValueError(f"Index configuration does not match: {existing}")
@@ -51,10 +57,17 @@ class SearchIndex:
             self.connection.execute("CREATE TABLE IF NOT EXISTS docs (rowid INTEGER PRIMARY KEY, id TEXT NOT NULL UNIQUE, text TEXT NOT NULL)")
             self.connection.execute("CREATE VIRTUAL TABLE IF NOT EXISTS raw_docs USING fts5(text)")
             self.connection.execute("CREATE VIRTUAL TABLE IF NOT EXISTS folded_docs USING fts5(text)")
+            if self.romanized:
+                self.connection.execute("CREATE VIRTUAL TABLE IF NOT EXISTS romanized_docs USING fts5(scholarly, informal)")
 
     def _normalize(self, text: str) -> str:
         folded = normalize(text, language=self.language)
         return normalize_numerals(folded) if self.numerals else folded
+
+    @staticmethod
+    def _romanized_forms(text: str) -> tuple[str, str]:
+        separated = text.replace("፡", " ")
+        return romanize(separated), romanize(separated, style="informal")
 
     def add(self, documents) -> int:
         """Atomically insert or replace documents by their stable string ID."""
@@ -73,6 +86,9 @@ class SearchIndex:
                 self.connection.execute("DELETE FROM folded_docs WHERE rowid=?", (rowid,))
                 self.connection.execute("INSERT INTO raw_docs(rowid, text) VALUES (?, ?)", (rowid, text))
                 self.connection.execute("INSERT INTO folded_docs(rowid, text) VALUES (?, ?)", (rowid, self._normalize(text)))
+                if self.romanized:
+                    self.connection.execute("DELETE FROM romanized_docs WHERE rowid=?", (rowid,))
+                    self.connection.execute("INSERT INTO romanized_docs(rowid, scholarly, informal) VALUES (?, ?, ?)", (rowid, *self._romanized_forms(text)))
                 count += 1
         return count
 
@@ -85,11 +101,13 @@ class SearchIndex:
                 return False
             self.connection.execute("DELETE FROM raw_docs WHERE rowid=?", row)
             self.connection.execute("DELETE FROM folded_docs WHERE rowid=?", row)
+            if self.romanized:
+                self.connection.execute("DELETE FROM romanized_docs WHERE rowid=?", row)
             self.connection.execute("DELETE FROM docs WHERE rowid=?", row)
         return True
 
     def search(self, query: str, *, limit: int = 10) -> list[SearchResult]:
-        """Search exact phrases first, followed by equivalent normalized phrases."""
+        """Search exact phrases, normalized phrases and optional romanized forms."""
         if not isinstance(query, str) or not query.strip():
             raise ValueError("Query must be nonempty")
         if type(limit) is not int or not 1 <= limit <= 100:
@@ -106,6 +124,9 @@ class SearchIndex:
                 ("exact", "SELECT d.id, d.text FROM raw_docs JOIN docs d ON d.rowid=raw_docs.rowid WHERE raw_docs MATCH ? ORDER BY rank, d.id LIMIT ?", original),
                 ("normalized", "SELECT d.id, d.text FROM folded_docs JOIN docs d ON d.rowid=folded_docs.rowid WHERE folded_docs MATCH ? ORDER BY rank, d.id LIMIT ?", normalized),
             )
+            if self.romanized:
+                value = " OR ".join(dict.fromkeys(phrase(form) for form in self._romanized_forms(query)))
+                sources += (("romanized", "SELECT d.id, d.text FROM romanized_docs JOIN docs d ON d.rowid=romanized_docs.rowid WHERE romanized_docs MATCH ? ORDER BY rank, d.id LIMIT ?", value),)
             for match, sql, value in sources:
                 for doc_id, text in self.connection.execute(sql, (value, limit)):
                     if doc_id in seen:
