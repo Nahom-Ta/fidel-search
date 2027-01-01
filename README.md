@@ -62,6 +62,8 @@ cargo test --manifest-path adapters/charabia/Cargo.toml --locked
 
 The adapter is a development integration in this repository. It requires an explicit language profile supplied by the application and awaits linguistic review before production use.
 
+The experimental [Lucene adapter](adapters/lucene/README.md) offers an explicitly configured Java analyzer and shared token filter, tested against a standalone Lucene 9.12.3 index. The [OpenSearch plugin](adapters/opensearch/README.md) uses the same filter implementation.
+
 An optional native Python extension exposes the Rust core for Python 3.11 and newer. Build and install it from a source checkout with `python -m pip install ./bindings/python`, then use `fidel_search_native.normalize`, `fidel_search_native.normalize_numerals`, `fidel_search_native.segment`, or `fidel_search_native.romanize`. The standalone Python package is available independently. The native extension is a development package and has not been published to PyPI.
 
 An experimental [WebAssembly binding](bindings/wasm/README.md) exposes the same Rust text operations to Node.js and browser applications, with JavaScript-compatible UTF-16 segmentation offsets and offline operation after the module is loaded.

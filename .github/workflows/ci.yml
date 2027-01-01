@@ -5,6 +5,13 @@ on:
 permissions:
   contents: read
 jobs:
+  lucene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Fetch pinned Apache Lucene core
+        run: curl --fail --location --silent --show-error https://repo.maven.apache.org/maven2/org/apache/lucene/lucene-core/9.12.3/lucene-core-9.12.3.jar -o "$RUNNER_TEMP/lucene-core-9.12.3.jar"
+      - run: python3 adapters/lucene/build.py "$RUNNER_TEMP/lucene-core-9.12.3.jar"
   wasm:
     runs-on: ubuntu-latest
     steps:

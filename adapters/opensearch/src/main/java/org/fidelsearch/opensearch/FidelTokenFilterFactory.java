@@ -1,6 +1,7 @@
 package org.fidelsearch.opensearch;
 
 import org.apache.lucene.analysis.TokenStream;
+import org.fidelsearch.lucene.FidelTokenFilter;
 import org.opensearch.common.settings.Settings;
 import org.opensearch.env.Environment;
 import org.opensearch.index.IndexSettings;

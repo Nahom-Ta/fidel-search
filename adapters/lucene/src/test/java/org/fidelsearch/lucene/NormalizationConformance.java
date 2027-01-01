@@ -1,4 +1,4 @@
-package org.fidelsearch.opensearch;
+package org.fidelsearch.lucene;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;

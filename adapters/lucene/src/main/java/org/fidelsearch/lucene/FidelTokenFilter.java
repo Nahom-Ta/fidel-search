@@ -1,4 +1,4 @@
-package org.fidelsearch.opensearch;
+package org.fidelsearch.lucene;
 
 import java.io.IOException;
 import org.apache.lucene.analysis.TokenFilter;
@@ -6,10 +6,10 @@ import org.apache.lucene.analysis.TokenStream;
 import org.apache.lucene.analysis.tokenattributes.CharTermAttribute;
 
 /** Applies explicit Amharic letter folding to a Lucene token stream. */
-final class FidelTokenFilter extends TokenFilter {
+public final class FidelTokenFilter extends TokenFilter {
     private final CharTermAttribute term = addAttribute(CharTermAttribute.class);
 
-    FidelTokenFilter(TokenStream input) {
+    public FidelTokenFilter(TokenStream input) {
         super(input);
     }
 

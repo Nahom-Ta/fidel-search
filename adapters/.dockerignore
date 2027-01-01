@@ -1,0 +1,4 @@
+charabia/
+**/target/
+**/__pycache__/
+**/*.pyc
